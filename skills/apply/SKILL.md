@@ -15,6 +15,9 @@ Read first: `shared/references/ground-rules.md`, `data-directory.md`, `india-con
 - Nothing given → show the top 5 un-applied High/Medium jobs from the tracker and ask which.
 Say: "Preparing <n> application(s): <Role @ Company>, …"
 
+## Step 1.5 — Re-check the posting is live
+Postings close fast (two of five in one afternoon of field use). Before tailoring anything, open each job's apply page: 404, "board no longer active" or "no longer accepting applications" → mark the tracker row `withdrawn` with note "posting closed", tell the user, and skip it. Check the company's board for a reposted version under a new ID before giving up.
+
 ## Step 2 — Apply pack per job
 For each job (several jobs: ask ONE combined gap question, not one per job):
 1. **Resume**: tailored resume exists in the folder? Use it. Else run `skills/tailor-resume/SKILL.md` end to end.
@@ -27,7 +30,7 @@ Load `DATA_DIR/application-data.md` (missing → build it from the template in `
 
 ## Step 4 — Route by portal
 Identify the portal from the URL/page (`india-portals.md`, `ats-patterns.md`).
-- **Copilot-only** (LinkedIn Easy Apply, Naukri, one-click board applies): produce a **copilot sheet**: the apply link, file to upload, and an answer for every likely screening question (CTC, notice, experience in <skill>, location, relocation). Send the resume file. The user applies; then go to Step 8.
+- **Copilot-only** (LinkedIn Easy Apply, Naukri, Wellfound, one-click board applies): produce a **copilot sheet** (`copilot-sheet.md` in the job folder, and the note text inline in chat so the user can copy it): the apply link, file to upload, and an answer for every likely screening question (CTC, notice, experience in <skill>, location, relocation). Send the resume file. The user applies; then go to Step 8.
 - **Company ATS / career portal** (assist mode): open it in the browser per `browser.md`. Sign-in/OTP/account creation/CAPTCHA → ask the user to do it and say "continue". Scout the form: resume field? cover-letter field? unusual required fields? Then Step 5.
 - **No browser available**: produce the copilot sheet instead.
 
@@ -45,10 +48,10 @@ Approve, or tell me what to change.
 Cache newly approved answers under "Custom answers" in application-data.md.
 
 ## Step 6 — Fill
-Fill all approved fields top to bottom. Multi-page wizards: fill → Save and Continue → fix any validation errors → scan the next page → fill from the approved answers (ask only about genuinely new required questions, batched). Upload files with a file-upload tool if available; otherwise give the path and let the user upload. After a resume auto-parse, re-check every parsed field against application-data.
+Fill all approved fields top to bottom. Open and fill one portal tab at a time: some browser panes reuse a tab id when a new page is opened, which silently replaces an unfinished form. Location autocompletes (Lever, Greenhouse) may never load their suggestion list in an automated pane: type the full "City, State, Country" text and tell the user to pick a suggestion if one appears. Multi-page wizards: fill → Save and Continue → fix any validation errors → scan the next page → fill from the approved answers (ask only about genuinely new required questions, batched). Upload files with a file-upload tool if available; otherwise give the path and let the user upload. After a resume auto-parse, re-check every parsed field against application-data.
 
 ## Step 7 — Review and submit (explicit yes required)
-On the review page (or after a single-page form is filled): screenshot/read it, list anything that differs from the plan, and ask: "Submit the application to <Company>?" Click Submit only after a clear yes for this application. Never accept a service bond or legal terms without showing them to the user.
+On the review page (or after a single-page form is filled): read every field back with a script, confirm the attached resume's **file name** is the tailored one (the file input's `files[0].name`), ignore error elements that aren't visible (Lever keeps a hidden "file exceeds 100MB" message in the DOM), list anything that differs from the plan, and ask: "Submit the application to <Company>?" Click Submit only after a clear yes for this application. Never accept a service bond or legal terms without showing them to the user.
 
 ## Step 8 — Log
 - `DATA_DIR/output/<folder>/applied.md`: date, portal, status (Submitted / Draft — not submitted / Applied by user via copilot), referral used, notes.

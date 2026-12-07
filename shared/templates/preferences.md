@@ -1,7 +1,9 @@
 # Job Preferences
 
 ## Compensation
-- Current CTC (LPA):            <!-- fixed + variable split if known -->
+- Current CTC (LPA):            <!-- total -->
+- Fixed CTC (LPA):              <!-- many forms ask separately -->
+- Expected CTC policy:          <!-- market (per-job, inside posted range) | fixed number -->
 - Expected CTC (LPA):
 - Minimum acceptable (LPA):     <!-- private: used for filtering, never written into messages -->
 - Open to equity-heavy offers:

@@ -10,7 +10,8 @@ Run one query per title × source first; add cities/variants only if a source is
 | **B: tech & startup** | Wellfound, Cutshort, Hirist, IIMJobs (product/management/analytics), Uplers, YC Work at a Startup, Glassdoor India | Startup and product heavy |
 | **C: company portals** | Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Darwinbox, Keka, Zoho Recruit, SuccessFactors, Oracle | Direct employer links, best for applying |
 | **D: remote-global** | Wellfound remote, Remote OK, We Work Remotely, Himalayas, Remotive, Arc.dev, Turing, YC remote | Only when profile `remote: global` (or india for India-remote filter) |
-| **E: freshers** | Unstop, Internshala jobs, LinkedIn "entry level", off-campus drives | Only when career_stage is fresher/early (≤ 2 yrs) |
+| **E: freshers** | Unstop, Internshala jobs, LinkedIn "entry level", off-campus drives | When career_stage is fresher/early (≤ 2 yrs); Unstop jobs always |
+| **E2: freelance & social** | Contra, contract roles, LinkedIn/X/Instagram hiring posts | When profile allows freelance/remote |
 | **F: alert emails** | LinkedIn, Naukri, Instahyre, Hirist, foundit, Wellfound, Cutshort alerts | Only with an email connector. Most reliable fresh source |
 
 ## Tier A
@@ -61,6 +62,11 @@ Greenhouse/Lever/Ashby pages rarely show a date; Lever and Ashby sometimes do in
 - `site:unstop.com/jobs "<TITLE>"`, `site:internshala.com/job "<TITLE>"`
 - `"<TITLE>" "off campus" 2026 OR 2027 India` (company careers pages only; ignore aggregator blogs)
 - Add titles: "Graduate Engineer Trainee", "Associate <role>", "SDE 1", "<role> Intern" (only if the user wants internships).
+
+## Tier E2: freelance, contract and social posts (only if profile allows freelance/remote)
+- Freelance/contract: `site:contra.com "<SKILL>"`, Wellfound "contract", `"contract" "<TITLE>" remote India`.
+- Hiring posts: `"hiring" "<TITLE>" (Noida OR Bengaluru OR remote) site:linkedin.com/posts`, `site:x.com "we're hiring" "<TITLE>" India`, `site:instagram.com "hiring" "<TITLE>"`. Keep a post only if it names the company, shows a date within the window, and gives an apply link or contact. Never DM from these; draft only.
+- Unstop also lists full-time jobs (not only competitions): `site:unstop.com/jobs "<TITLE>"`. Internshala: full-time jobs only unless the user wants internships.
 
 ## Tier F: alert emails (email connector)
 Search the inbox for the last `freshness_hours`: `from:(linkedin.com OR naukri.com OR instahyre.com OR hirist OR foundit.in OR wellfound.com OR cutshort.io) newer_than:2d` (adapt to the connector's syntax). Extract job links; the email's send time is a verified freshness bound. If no email connector, suggest once that the user connect one and set up saved searches.

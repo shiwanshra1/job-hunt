@@ -20,12 +20,13 @@
 ## Career
 - Current company:
 - Current designation:
-- Total experience:           <!-- store as Xy Ym; convert per form -->
+- Total experience:           <!-- use profile experience_display if set (e.g. "1-2 years"); else Xy Ym converted per form -->
 - Relevant experience:
 - Highest qualification:      <!-- e.g. B.Tech CSE, <college>, <year>, CGPA <x> -->
 
 ## Compensation & availability
 - Current CTC (LPA):
+- Fixed CTC (LPA):
 - Expected CTC (LPA):         <!-- or "As per company standards / negotiable" if the user prefers -->
 - Notice period:
 - Last working day:           <!-- if serving notice -->

@@ -31,6 +31,25 @@ def extract(path):
     return texts
 
 
+def order_inversions(a, b):
+    """Share of text chunks whose relative order differs between two extractions.
+    Catches PDFs whose stream order detaches bullets from their job (ATS sees jobs with
+    no bullets and a pile of orphan bullets at the end), even when both texts look complete."""
+    norm = lambda t: re.sub(r"[^a-z0-9]+", "", t.lower())
+    flat_b = norm(b)
+    idx = []
+    for line in a.splitlines():
+        key = norm(line)[:35]
+        if len(key) >= 30:
+            pos = flat_b.find(key)
+            if pos >= 0:
+                idx.append(pos)
+    if len(idx) < 6:
+        return 0.0, len(idx)
+    inv = sum(1 for i in range(1, len(idx)) if idx[i] < idx[i - 1])
+    return inv / (len(idx) - 1), len(idx)
+
+
 def check(path, keywords, max_pages):
     results = []
 
@@ -40,7 +59,13 @@ def check(path, keywords, max_pages):
     reader = PdfReader(path)
     rec(len(reader.pages) <= max_pages, "page count", f"{len(reader.pages)} page(s), limit {max_pages}")
 
-    for tool, text in extract(path).items():
+    texts = extract(path)
+    if "pdftotext" in texts:
+        ratio, n = order_inversions(texts["pdftotext"], texts["pypdf"])
+        rec(ratio <= 0.1, "reading order consistent across parsers",
+            f"{ratio:.0%} of {n} lines out of order - bullets may be detached from their jobs in ATS parsing")
+
+    for tool, text in texts.items():
         flat = " ".join(text.split())
         pua = sum(1 for c in text if 0xE000 <= ord(c) <= 0xF8FF)
         rec(pua == 0, f"[{tool}] no junk bullet/symbol characters", f"{pua} private-use chars")

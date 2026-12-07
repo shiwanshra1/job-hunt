@@ -10,7 +10,7 @@ If the tools are deferred, load the whole set needed in ONE tool search call. Pr
 Startup: get tab context → open a NEW tab → navigate. Never reuse a tab from another session. Don't click anything that opens a JavaScript alert/confirm dialog.
 
 ## File uploads
-If a file-upload tool exists (e.g. `file_upload` in Claude in Chrome), use it for resume/cover-letter fields **after** the user approves the fill plan. Otherwise list the file path and let the user upload manually. Files must come from `DATA_DIR/output/...`; if the browser runs on the user's computer and the file is only in the cloud workspace, send the file to the user first and ask them to upload it.
+The built-in browser pane has no file-upload tool. If a file-upload tool exists (e.g. `file_upload` in Claude in Chrome), use it for resume/cover-letter fields **after** the user approves the fill plan. Otherwise list the file path and let the user upload manually. Files must come from `DATA_DIR/output/...`; if the browser runs on the user's computer and the file is only in the cloud workspace, send the file to the user first and ask them to upload it.
 
 ## Reading pages
 - `get_page_text` / `read_page` for content; `find` for elements not in the interactive tree.

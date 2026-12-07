@@ -3,7 +3,9 @@
 
 name:
 master_resume:            # file name inside DATA_DIR/resume/
-total_experience:         # e.g. 1y 1m
+total_experience:         # e.g. 1y 1m (private; true figure)
+experience_display:       # what forms/emails say, e.g. "1-2 years" - overrides total_experience everywhere outward-facing
+remote_roles: []          # companies whose resume location should read "Remote"
 relevant_experience:      # e.g. 1y 1m (AI/ML roles)
 experience_band:          # e.g. 0-2 (see find-jobs search playbook)
 career_stage:             # fresher | early | mid | senior

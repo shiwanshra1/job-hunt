@@ -36,4 +36,9 @@ Build: write `letter.json` (format in `scripts/build_letter.py` docstring) in th
 
 ## Finish
 Show the letter's opening line and the referral/recruiter drafts inline so the user can copy them; files are in the job folder. Update tracker: `tracker.py update DATA_DIR/tracker.csv --url "<url>" --note "letter+outreach ready"`.
+### 3. Cold email (when the user wants outreach beyond the portal)
+- Recipient: only an address printed on the posting, the company's own careers/contact page, or a hiring post. Never construct pattern addresses (firstname@company.com) or use people-finder guesses.
+- 90-130 words, plain text: the role, the single most relevant proof point with its number, one specific reason for this company, availability, LinkedIn/GitHub, "happy to share my resume". Experience as `experience_display`. No CTC.
+- With an email connector: create a **draft** (never send) in the account whose address matches the resume email; if the connected account differs, say so before drafting.
+
 **Never send** any message or email. If an email/LinkedIn connector exists and the user asks to send, show the exact text and recipient and wait for an explicit yes for each one; LinkedIn messages are always sent by the user.

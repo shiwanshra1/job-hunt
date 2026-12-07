@@ -1,8 +1,17 @@
 {
   "name": "job-hunt-india",
-  "owner": { "name": "Shiwansh Rai" },
-  "metadata": { "description": "Job search plugin for the Indian market" },
+  "owner": {
+    "name": "Shiwansh Rai"
+  },
+  "metadata": {
+    "description": "Job search plugin for the Indian market"
+  },
   "plugins": [
-    { "name": "job-hunt-india", "source": "./", "description": "End-to-end job hunt for India: find, tailor, apply, refer, track", "version": "0.1.0" }
+    {
+      "name": "job-hunt-india",
+      "source": "./",
+      "description": "End-to-end job hunt for India: find, tailor, apply, refer, track",
+      "version": "0.2.0"
+    }
   ]
 }

@@ -15,7 +15,7 @@ Read first: `shared/references/ground-rules.md`, `data-directory.md`, `india-con
 ## Step 0 — Parse check (first run, and whenever the master changes)
 1. Extract text in stream order (`pdftotext file.pdf -` without `-layout`) and with pypdf. ATS parsers read stream order, not visual order. For DOCX, convert to PDF first with LibreOffice.
 2. Flag: sentences cut mid-phrase, empty bullets, fragments collected at the end, empty skill lines, text in headers/footers/text boxes/tables, multi-column order scrambles, keywords split at line wraps ("eventdriven", "event- driven"), private-use bullet glyphs (U+F0B7), icons for contact details.
-3. Run `python3 scripts/ats_check.py <pdf> --pages <n>`.
+3. Run `python3 scripts/ats_check.py <pdf> --pages <n>`. Its "reading order consistent across parsers" check catches the most damaging real-world failure: designer PDFs (Canva/Figma/Inter-font exports) whose bullets parse in a block at the end, so the ATS sees every job with zero bullets. Treat that FAIL as "rebuild the master".
 4. If problems exist, show what an ATS currently sees (a few lines), and offer a clean rebuild of the master with the builder, no wording changes. If accepted, save it as `DATA_DIR/resume/<Name>_master_clean.docx/.pdf` and record it as `master_resume` in `profile.md`.
 
 ## Step 0.5 — Learn the master's style
@@ -39,7 +39,9 @@ Follow `ats-rules.md`:
 2. **Skills**: grouped lines (e.g. Languages · AI/ML · GenAI & LLMOps · Data · Cloud & DevOps · Tools; adapt to domain), JD must-haves first, JD spelling, no ratings/bars.
 3. **Experience**: every role, company and date exactly as in the master. Most JD-relevant bullets first. 4–6 bullets for the current/most recent role, 2–4 for older ones. May pull a stronger true bullet from `work-history.md`.
 4. **Projects / achievements / certifications / education**: keep all items; reorder projects by JD relevance (projects carry more weight for freshers and early-career). Keep the master's section names if they're standard.
-5. **Length**: keep the master's page count (A4). Over by a little → `"compact": true`. Still over → cut the weakest older bullets, never the metrics on kept bullets.
+5. **Length**: keep the master's page count (A4). Fit loop: `"compact": true` with `body_pt` 9.5 → 9 (no smaller); still over → cut content that repeats elsewhere (the same project described under a job and again under Projects is the usual culprit), then the weakest older bullets. Never cut metrics from kept bullets. Tell the user what was cut.
+6. **Experience & locations**: if `experience_display` is set, the summary uses that range ("1-2 years") or no figure at all. For companies in `remote_roles`, set the job's `location` to "Remote". Keep titles and dates exactly as in the master.
+7. **Headings follow content**: if a section's content changes (e.g. the regulatory line is dropped from "Technical Skills & Regulatory Compliance"), rename the heading to match.
 
 ## Step 4 — Build
 Write the content as JSON per `scripts/resume_schema.md` to `DATA_DIR/output/<Company>_<Role>/content.json`, then:
