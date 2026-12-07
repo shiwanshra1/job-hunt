@@ -1,0 +1,8 @@
+{
+  "name": "job-hunt-india",
+  "version": "0.1.0",
+  "description": "End-to-end job hunt for the Indian market: finds fresh roles across LinkedIn, Naukri, Instahyre, foundit, Hirist, Wellfound, Cutshort, company career portals and remote-global boards; tailors an ATS-safe resume; writes cover letters, recruiter and referral messages; fills applications (never submits without your OK); and tracks your pipeline with follow-ups. Never fabricates experience.",
+  "author": { "name": "Shiwansh Rai" },
+  "license": "MIT",
+  "keywords": ["jobs", "india", "naukri", "linkedin", "instahyre", "resume", "ats", "referral", "career"]
+}
