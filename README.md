@@ -8,7 +8,7 @@ It never invents experience, never logs in for you, never automates LinkedIn or 
 - **Claude desktop app**: open the `.plugin` file and press install, or Plugins → + → Upload plugin.
 - **Claude Code** (after pushing this folder to a GitHub repo):
   ```
-  /plugin marketplace add shiwanshra1/job-hunt-india
+  /plugin marketplace add shiwanshra1/job-hunt
   /plugin install job-hunt-india@job-hunt-india
   ```
 Then run `/job-hunt-india:setup`.
