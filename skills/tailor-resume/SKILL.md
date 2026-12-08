@@ -9,8 +9,9 @@ argument-hint: "job number from latest search, job URL, or pasted job descriptio
 Load first: `shared/references/ground-rules.md`, `shared/references/data-directory.md`, `shared/references/india-context.md`, plus `skills/tailor-resume/references/ats-rules.md` and `keyword-extraction.md`. Scripts live in `skills/tailor-resume/scripts/`.
 
 ## Inputs
-1. **Target posting:** Resolve a job number from the newest `DATA_DIR/jobs-*.md`, fetch a provided URL (or ask the user to paste the JD if Naukri/LinkedIn blocks fetching), or accept pasted JD text. Save `DATA_DIR/output/<Company>_<Role>/posting.md` with title, company, location, job ID, URL, date found, and full JD.
-2. **Ground truth:** Only the master resume in `DATA_DIR/resume/` and `DATA_DIR/work-history.md` are valid sources of candidate claims. Never edit the original master resume.
+1. **Standalone Single-JD Mode:** When the user pastes a single LinkedIn/Naukri/ATS URL or raw JD just to optimize their resume, run Steps 1–5 standalone and stop cleanly with the tailored DOCX/PDF and match report (do not trigger `find-jobs`, `apply`, or `daily_sheet` unless requested). If LinkedIn/Naukri blocks direct fetching, read via web search / active browser session or ask the user to paste the JD text.
+2. **Target posting:** Resolve a job number from the newest `DATA_DIR/jobs-*.md`, fetch a provided URL, or accept pasted JD text. Save `DATA_DIR/output/<Company>_<Role>/posting.md` with title, company, location, job ID, URL, date found, and full JD.
+3. **Ground truth:** Only the master resume in `DATA_DIR/resume/` and `DATA_DIR/work-history.md` are valid sources of candidate claims. Never edit the original master resume.
 
 ## Step 0 — ATS Parse Audit (First Run or Master Change)
 1. Run:

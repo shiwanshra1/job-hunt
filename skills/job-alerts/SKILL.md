@@ -9,7 +9,7 @@ argument-hint: "'setup', 'change', 'pause', or 'stop'"
 Load first: `shared/references/ground-rules.md`, `shared/references/data-directory.md`, `shared/references/india-context.md`. Prompt template: `skills/job-alerts/references/alert-prompt.md`.
 
 ## Capabilities & Boundaries (Explain Clearly Upfront)
-- **Does:** runs on a recurring schedule (e.g., every 3 hours during waking hours IST), reads job-alert emails for true send timestamps, verifies postings are live and fresh, surfaces top matches via notification/report, and creates **draft-only** cold emails in connected Gmail when a verified recruiter/careers address is published.
+- **Does:** runs on a recurring schedule (e.g., every 3 hours during waking hours IST), reads job-alert emails for true send timestamps, verifies postings are live and fresh, surfaces top matches via notification/report, builds tailored 1-page ATS resumes + screening Q&As into a day-wise Excel sheet (`DATA_DIR/daily/Job_Hunt_Daily.xlsx`, and Google Sheets/Drive when connected), and creates **draft-only** cold emails + a daily digest draft in connected Gmail.
 - **Does not:** auto-apply on LinkedIn or Naukri, send emails or WhatsApp messages automatically, or beat job boards' own instant mobile alerts. Recommend turning on native app/email alerts on LinkedIn, Naukri, and Unstop using the resume email so they feed this check.
 
 ## Step 1 — Gather Candidate Inputs

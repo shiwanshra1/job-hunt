@@ -5,9 +5,9 @@
   "description": "End-to-end AI job-hunting copilot for the Indian market (Antigravity & Claude): verifies live fresh jobs, runs multi-parser ATS checks, tailors A4 resumes without fabrication, drafts outreach & referrals, assists with portal forms, and schedules recurring job alerts.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Set up my Job Hunt India profile and run an ATS check on my resume",
-    "Find fresh AI & backend engineering jobs in Bengaluru posted in the last 48 hours",
-    "Tailor my resume for this job description without inventing any experience"
+    "Choose a Job Hunt India mode: full search + daily sheet OR optimize resume for 1 job link",
+    "Optimize my resume for this job link without running the full search",
+    "Find fresh AI, product, and automation jobs (India + remote) and export my daily Excel sheet"
   ],
   "author": {
     "name": "Shiwansh Rai",

@@ -25,8 +25,9 @@ Workflow:
 3. Verify live status & age: retain only roles posted in the last ~4 hours (or alert emails from the last 24h). Inspect destination pages (except Naukri — never fetch Naukri pages; rely on alert/snippet timestamp marked "unverified") and follow aggregator links to the official employer page. Drop closed, 404, or stale postings.
 4. Score fit 0-100 (role alignment 30, must-have skills 40, experience band 15, location/remote 15). Keep >= 70.
 5. For up to 6 top matches: look only for a publicly printed recruiter/careers email on the posting or official site (never guess addresses). If found and an email connector is active, create a Gmail DRAFT only (90-130 words, plain text: role, top quantified proof point, 1-line company fit, availability, LinkedIn/GitHub, "Happy to share my resume"). Otherwise note "no verified contact - apply via link".
-6. If >= 1 role qualifies, output/push ONE concise alert listing up to 6 matches (Role, Company, City/Mode, Age, Fit Score, Apply Link, Draft status), ranked best-first, ending with: "Reply with the company name in your job-hunt chat to tailor a resume."
-7. If zero roles qualify, send no push notification and finish with a single-line status note.
+6. Daily Batch Sheet & Digest Mode (when enabled): tailor 1-page ATS-checked PDF resumes for the daily batch (targeting up to 40 roles/day), run `python <plugin root>/skills/tracker/scripts/daily_sheet.py DATA_DIR --date <YYYY-MM-DD>` to refresh the day-wise Excel workbook (`DATA_DIR/daily/Job_Hunt_Daily.xlsx` + Google Sheets/Drive if connected), and save ONE daily summary Gmail draft linking the sheet, screening Q&As, and tailored resumes.
+7. If >= 1 role qualifies, output/push ONE concise alert listing up to 6 matches (Role, Company, City/Mode, Age, Fit Score, Apply Link, Draft status), ranked best-first, ending with: "Reply with the company name in your job-hunt chat to tailor a resume."
+8. If zero roles qualify, send no push notification and finish with a single-line status note.
 
 Never invent openings, links, dates, contacts, or email addresses. Every URL and email must come directly from a tool result.
 ```

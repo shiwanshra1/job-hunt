@@ -31,7 +31,7 @@ Read `DATA_DIR/application-data.md` (if absent, seed from `shared/templates/appl
 
 ## Step 4 — Route by Portal
 Classify using `india-portals.md` and `ats-patterns.md`:
-- **Copilot-only** (LinkedIn Easy Apply, Naukri, Wellfound, one-click job boards) or **no browser available:** write `copilot-sheet.md` (apply link, file path, screening answers for CTC, notice, experience, location, relocation) and display copy-ready answers inline. The user submits manually, then log in Step 8.
+- **Copilot-only** (LinkedIn Easy Apply, Naukri, Wellfound, one-click job boards) or **no browser available:** write `copilot-sheet.md` (apply link, file path, screening answers for CTC, notice, experience, location, relocation) and display copy-ready answers inline. The user submits manually, then log in Step 8. For batch self-applying (e.g., 20–40 roles/day), run `python <plugin root>/skills/tracker/scripts/daily_sheet.py DATA_DIR` to compile all tailored resume PDFs, screening Q&As, and apply links into a day-wise Excel workbook (`DATA_DIR/daily/Job_Hunt_Daily.xlsx`).
 - **Company ATS / career portal:** open via the active browser runtime (`browser` subagent in Antigravity, or Chrome/desktop browser in Claude). Pause immediately if sign-in, OTP, account registration, or CAPTCHA appears and let the user complete it. Scout every field (scroll viewport-only portals, unwrap Greenhouse/Zoho iframes).
 
 ## Step 5 — Scan, Propose & Approve Once

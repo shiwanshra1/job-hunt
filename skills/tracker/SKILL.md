@@ -20,6 +20,7 @@ Valid statuses: `found` → `tailored` → `referral_requested` → `referred` �
 - **`due` / `"what should I follow up on"`** (default when invoked without arguments): run `due`. Draft a ≤ 60-word follow-up (one fresh proof/value detail, polite nudge) for each due item so the user can send it manually. Once confirmed sent, run `update --note "followed up" --followup-days 7`. For rows silent 21+ days, offer one final nudge or `--status ghosted`.
 - **`list` / `"pipeline"`:** run `list --active` and summarize grouped by status.
 - **`stats` / `"weekly report"`:** run `stats` and `due`. Summarize weekly volume, response/interview percentages, source conversion (referrals vs cold applies), and one actionable next step.
+- **`daily` / `"daily sheet"` / `"excel"`:** run `python <skill dir>/scripts/daily_sheet.py DATA_DIR --date <YYYY-MM-DD> --export-json DATA_DIR/daily/sheet.json` to generate a day-wise Excel workbook (`DATA_DIR/daily/Job_Hunt_Daily.xlsx`) with clickable links to each job's tailored PDF resume, pre-filled screening Q&As, and outreach drafts, plus a daily digest (`DATA_DIR/daily/digest-YYYY-MM-DD.md`) ready for Gmail draft creation or Google Sheets (`gsheets`) sync.
 
 ## Rules
 - Never infer rejections or mark `ghosted` without user confirmation.

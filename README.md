@@ -35,14 +35,15 @@ Job Hunt India handles all of that honestly.
 
 | Skill | Command / Prompt | What happens |
 |---|---|---|
+| **Start (Mode Picker)** | `/job-hunt-india:start` | Choose modularly: optimize your resume for a single pasted LinkedIn/job URL (`tailor-resume`), run the full automated search + daily sheet, schedule alerts, or apply with guidance. |
 | **Setup** | `/job-hunt-india:setup` | Audits your resume with `ats_check.py` (and rebuilds cleanly if reading order fails). Captures target roles, cities, remote preferences, company filters, CTC in LPA, notice period, and a work-history interview. |
 | **Find jobs** | `/job-hunt-india:find-jobs` | Searches LinkedIn, Naukri, Instahyre, foundit, Wellfound, Cutshort, Hirist, IIMJobs, Unstop, company ATS portals (Workday, Greenhouse, Lever, Ashby, Darwinbox, Keka, Zoho Recruit), and remote boards. Verifies live postings, filters IT services/staffing agencies, and scores fit out of 100. |
-| **Tailor resume** | `/job-hunt-india:tailor-resume` | Maps JD requirements strictly to your verified history, rewrites in the JD's exact wording, fits one A4 page (DOCX + PDF), runs multi-parser ATS checks, and reports before → after keyword match plus honest gaps. |
+| **Tailor resume** | `/job-hunt-india:tailor-resume` | Works standalone from a single pasted LinkedIn/job URL or JD text, or from search results. Maps JD requirements strictly to your verified history, fits one A4 page (DOCX + PDF), runs multi-parser ATS checks, and reports before → after keyword match plus honest gaps. |
 | **Cover letter & outreach** | `/job-hunt-india:cover-letter` | One-page A4 cover letter (DOCX + PDF), LinkedIn note and DM, recruiter email, referral request with Job ID, cold email draft, and 7-day follow-up. |
 | **Apply** | `/job-hunt-india:apply 1 3 5` | Builds a full apply pack per job, fills company career-portal forms using Antigravity's `browser` subagent or Claude's browser tools after you approve one plan, and asks before submitting. Prepares copilot sheets for LinkedIn and Naukri. |
 | **Referral scan** | `/job-hunt-india:referral-scan` | Scans your LinkedIn Connections export for open roles at connections' companies and drafts referral requests with Job IDs. |
 | **Job alerts** | `/job-hunt-india:job-alerts` | Schedules recurring checks every ~3 hours (`schedule` cron in Antigravity or scheduled tasks in Claude), verifies live openings, delivers top matches, and prepares draft-only cold emails. |
-| **Tracker** | `/job-hunt-india:tracker` | CSV pipeline tracking (`tracker.py`): due follow-ups, silent applications (21+ days), response rates by source, and referral vs cold-apply conversion. |
+| **Tracker & Daily Sheet** | `/job-hunt-india:tracker` | CSV pipeline tracking (`tracker.py`) plus `daily_sheet.py` day-wise Excel workbooks (`Job_Hunt_Daily.xlsx`) & Gmail digests linking each row's tailored PDF resume and screening Q&As. |
 
 Plain English works directly in both Antigravity and Claude: *"find me GenAI roles in Bengaluru"*, *"tailor my resume for this JD"*, *"apply to 2 and 4"*, *"what should I follow up on?"*
 

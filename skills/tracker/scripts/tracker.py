@@ -101,6 +101,9 @@ def read_rows(csv_path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
+import time
+
+
 def write_rows(csv_path: Path, rows: Sequence[dict[str, str]]) -> None:
     csv_path.parent.mkdir(parents=True, exist_ok=True)
     temp_path = csv_path.with_name(f"{csv_path.name}.tmp")
@@ -109,7 +112,20 @@ def write_rows(csv_path: Path, rows: Sequence[dict[str, str]]) -> None:
         writer.writeheader()
         for row in rows:
             writer.writerow({col: row.get(col, "") for col in CSV_COLUMNS})
-    os.replace(temp_path, csv_path)
+    for attempt in range(5):
+        try:
+            os.replace(temp_path, csv_path)
+            return
+        except PermissionError:
+            if attempt < 4:
+                time.sleep(0.15)
+            else:
+                with csv_path.open("w", newline="", encoding="utf-8") as handle:
+                    writer = csv.DictWriter(handle, fieldnames=list(CSV_COLUMNS))
+                    writer.writeheader()
+                    for row in rows:
+                        writer.writerow({col: row.get(col, "") for col in CSV_COLUMNS})
+                temp_path.unlink(missing_ok=True)
 
 
 def locate_row(
