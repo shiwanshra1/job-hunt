@@ -1,29 +1,32 @@
-# Alert task prompt template
+# Recurring Job-Alert Prompt Template
 
-Replace every `{{...}}`. Keep facts verbatim from the candidate's files. The run has no memory of this chat.
+Substitute every `{{PLACEHOLDER}}` verbatim from the candidate's setup files. Each scheduled background run starts without prior chat history, so this prompt must be completely self-contained.
 
-```
-You are running a job-alert check for {{NAME}} ({{CITY}}, India; {{RESUME_EMAIL}}; {{PHONE}}; {{LINKEDIN}}; {{GITHUB}}). Goal: find NEW job and freelance openings they can be one of the first to apply to, notify them on their phone, and leave cold-email drafts in their Gmail. Never apply, never log in to any site, and never SEND an email or message: Gmail drafts only.
+```text
+Run a scheduled job-alert scan for {{NAME}} ({{CITY}}, India | {{RESUME_EMAIL}} | {{PHONE}} | {{LINKEDIN}} | {{GITHUB}}).
+Goal: surface newly posted, verified-open roles they can apply to early, deliver a concise alert summary, and create Gmail drafts only (never send emails, never log in, never auto-apply).
 
-Candidate profile:
-- {{HEADLINE_ROLE}}. EXPERIENCE RULE: always present as {{EXPERIENCE_DISPLAY}}; never state a more specific figure. {{EXPERIENCE_NOTES}}
-- Education: {{EDUCATION}}.
-- Proof points (use only these, with their numbers): {{PROOF_POINTS}}
-- Skills they have confirmed: {{CONFIRMED_SKILLS}}. Do not claim anything else.
-- Target roles (all welcome): {{ROLE_FAMILIES}}. Not: {{ROLES_TO_AVOID}}.
-- Experience band: postings asking {{BANDS}}. Skip higher minimums unless the fit is exceptional (mark "stretch").
-- Locations: {{LOCATIONS}}.
-- Skip company types: {{DROPPED_TYPES_WITH_EXAMPLES}}. Prefer {{KEPT_TYPES}}.
-- Availability: {{AVAILABILITY}}. Minimum pay: skip roles whose posted range tops out below {{MIN_CTC}} LPA. Never put pay in emails.
+Candidate constraints:
+- Headline: {{HEADLINE_ROLE}}
+- Experience rule: always state experience as {{EXPERIENCE_DISPLAY}} (never a narrower exact figure). {{EXPERIENCE_NOTES}}
+- Education: {{EDUCATION}}
+- Verified proof points (verbatim numbers only): {{PROOF_POINTS}}
+- Confirmed skills (no unverified additions): {{CONFIRMED_SKILLS}}
+- Target roles: {{ROLE_FAMILIES}} | Avoid: {{ROLES_TO_AVOID}}
+- Experience band: {{BANDS}} (skip higher minimums unless marked "stretch")
+- Locations: {{LOCATIONS}}
+- Skip company types: {{DROPPED_TYPES_WITH_EXAMPLES}} | Prefer: {{KEPT_TYPES}}
+- Availability: {{AVAILABILITY}} | Minimum CTC floor: {{MIN_CTC}} LPA (filtering only; never disclose CTC in drafts)
 - {{IP_OR_CONFIDENTIALITY_NOTES}}
 
-Steps:
-1. Gmail first: search the inbox for job-alert emails newer_than:1d from LinkedIn, Naukri, Instahyre, Hirist, foundit, Wellfound, Cutshort, Unstop, Internshala. Their send time is reliable freshness. Collect job links. Skip alerts labelled "job-alert-processed"; after processing one, apply that label (create it if missing).
-2. Web-search (freshest mode) across LinkedIn jobs, Naukri, Instahyre, foundit, Wellfound, Cutshort, Hirist, IIMJobs, Unstop jobs, Internshala full-time jobs, YC Work at a Startup, company boards (jobs.lever.co, job-boards.greenhouse.io, jobs.ashbyhq.com, myworkdayjobs.com, keka.com, darwinbox.in){{REMOTE_AND_FREELANCE_SOURCES}}, for each target role with each location.
-3. Keep only openings new in the last ~4 hours (alert emails: last day; social posts: last 24h). Search snippets often show stale or closed jobs: for every candidate except Naukri (never fetch Naukri pages), open the page and confirm it is still open and its age. Follow aggregator links through to the employer. Drop closed, older or unverifiable ones. Naukri only if the alert email or snippet clearly says today, marked "unverified".
-4. Score fit 0-100 (role family 30, must-have skills they truly have 40, experience band 15, location/remote 15). Keep 70+.
-5. For each kept opening (max 6), find a real recipient: an address printed on the posting, the hiring post, or the company's own careers/contact page. Never guess or construct an address. If found, create a Gmail DRAFT (do not send): subject "<Role> – {{NAME}} – {{SUBJECT_TAG}}"; body 90-130 words, plain text: the role, the single most relevant proof point with its number, one line on why this company, availability, LinkedIn and GitHub, "Happy to share my resume". No clichés. Otherwise note "no verified contact - apply via link".
-6. If 1+ openings qualify, send ONE push notification listing up to 6: Role, Company, City/remote/freelance, posted age, fit score, apply link (prefer the company's own ATS), and "Gmail draft ready" or "no contact found". Best first. End with: "Tailored resume: reply in your job-hunt chat with the company name."
-7. If nothing qualifies, send no notification; end with a one-line summary.
-Never invent jobs, links, dates, names or email addresses. Every link and address must come from a tool result.
+Workflow:
+1. Inbox alerts (if email connector active): search recent job-alert emails (newer_than:1d) from LinkedIn, Naukri, Instahyre, Hirist, foundit, Wellfound, Cutshort, Unstop, Internshala. Skip messages already tagged "job-alert-processed", extract job links, and tag processed emails.
+2. Fresh web search: search LinkedIn, Naukri, Instahyre, foundit, Wellfound, Cutshort, Hirist, IIMJobs, Unstop, Internshala full-time, YC Work at a Startup, and direct ATS boards (Lever, Greenhouse, Ashby, Workday, Keka, Darwinbox){{REMOTE_AND_FREELANCE_SOURCES}} for target roles + cities.
+3. Verify live status & age: retain only roles posted in the last ~4 hours (or alert emails from the last 24h). Inspect destination pages (except Naukri — never fetch Naukri pages; rely on alert/snippet timestamp marked "unverified") and follow aggregator links to the official employer page. Drop closed, 404, or stale postings.
+4. Score fit 0-100 (role alignment 30, must-have skills 40, experience band 15, location/remote 15). Keep >= 70.
+5. For up to 6 top matches: look only for a publicly printed recruiter/careers email on the posting or official site (never guess addresses). If found and an email connector is active, create a Gmail DRAFT only (90-130 words, plain text: role, top quantified proof point, 1-line company fit, availability, LinkedIn/GitHub, "Happy to share my resume"). Otherwise note "no verified contact - apply via link".
+6. If >= 1 role qualifies, output/push ONE concise alert listing up to 6 matches (Role, Company, City/Mode, Age, Fit Score, Apply Link, Draft status), ranked best-first, ending with: "Reply with the company name in your job-hunt chat to tailor a resume."
+7. If zero roles qualify, send no push notification and finish with a single-line status note.
+
+Never invent openings, links, dates, contacts, or email addresses. Every URL and email must come directly from a tool result.
 ```

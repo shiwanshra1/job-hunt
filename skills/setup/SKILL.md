@@ -1,63 +1,61 @@
 ---
 name: setup
-description: "This skill should be used when the user says \"set up my job hunt\", \"get started\", \"onboard me\", \"upload my resume\", \"update my job preferences\", \"change my expected CTC / notice period / locations\", \"import my LinkedIn contacts\", \"interview me about my work history\", or runs /setup. One-time onboarding for the Indian job market: master resume, search profile, CTC and notice period, company filter, LinkedIn contacts and a work-history interview. Re-running it fills only what is missing."
-argument-hint: "'interview' for just the work-history interview, 'prefs' to edit preferences"
+description: "One-time onboarding for the Indian job market: imports your master resume, runs an ATS parseability audit, captures target roles, cities, CTC in LPA, notice period, company-type filters, optional LinkedIn contacts, and a structured work-history interview. Re-running fills only missing pieces or updates preferences."
+argument-hint: "'interview' for work-history interview only, 'prefs' to edit preferences"
 ---
 
 # Setup
 
-Read first: `shared/references/ground-rules.md`, `shared/references/data-directory.md`, `shared/references/india-context.md` (paths are relative to the plugin root, two folders above this skill's base directory). Templates are in `shared/templates/`.
+Load first: `shared/references/ground-rules.md`, `shared/references/data-directory.md`, `shared/references/india-context.md` (relative to the plugin root, two directories above this skill). Templates live in `shared/templates/`.
 
-## Step 0 — What's already done
-Resolve `DATA_DIR` (create it on a fresh install). Check which have real content: `resume/`, `profile.md`, `preferences.md`, `application-data.md`, `linkedin-contacts.csv`, `work-history.md`, `tracker.csv`.
-- `$ARGUMENTS` = `interview` → jump to Step 5 (resume must exist).
-- `$ARGUMENTS` = `prefs` → show current preferences and profile in a short list; apply the user's edits; stop.
-- Everything present → say they're set, list the skills, stop.
-Otherwise run only the missing steps, in order. Tell the user up front how many short steps remain.
+## Step 0 — Audit Existing State
+Resolve `DATA_DIR` (create it if missing). Check which files already contain real data: `resume/`, `profile.md`, `preferences.md`, `application-data.md`, `linkedin-contacts.csv`, `work-history.md`, and `tracker.csv`.
+- If invoked with `interview`: jump to Step 6 (requires a master resume).
+- If invoked with `prefs`: display current profile and preferences concisely, apply requested edits, and stop.
+- If all items exist: confirm readiness, list the available skills, and stop.
+Otherwise, execute only the incomplete steps in order and tell the user upfront how many short steps remain.
 
-## Step 1 — Master resume
-Accept an uploaded/attached file, a path in the working folder, or pasted text (save as `resume/resume.md`). Copy it into `DATA_DIR/resume/` and never modify that copy.
-Run the parse check now so problems surface early: follow tailor-resume **Step 0** (`skills/tailor-resume/SKILL.md`) on the master. If an ATS would mis-read it, show what it sees and offer a clean rebuild (no wording changes).
-Summarise in two lines: name, current role, total experience, number of roles.
+## Step 1 — Master Resume & ATS Check
+Accept an uploaded/attached file, a workspace path, or pasted markdown text (save pasted text as `resume/resume.md`). Copy the original file into `DATA_DIR/resume/` and never modify that copy.
+Run **Step 0** of `skills/tailor-resume/SKILL.md` (`ats_check.py`) immediately. If the ATS parser scrambles reading order or drops bullets, show a short sample of the extracted output and offer to generate an ATS-clean master rebuild (preserving wording verbatim). Summarize the candidate in two lines: name, current title, total experience, and number of roles.
 
-## Step 2 — Search profile
-Seed `DATA_DIR/profile.md` from `shared/templates/profile.md` using the resume: target titles (2–5, from current title and trajectory), role families, total and relevant experience (store as `Xy Ym`), experience band, career stage, core skills (JD spelling), domain.
-Then ask in ONE message (use multiple-choice questions where the tool exists):
-1. Target roles: confirm or edit the derived titles.
-2. Cities in priority order, open to relocation (where), remote (no / India-remote / global-remote), work mode.
-3. Company types: show the defaults from `shared/references/company-filter.md` (product/startup/GCC/AI labs = keep; consulting/services = fallback; staffing = drop) and ask what to change.
-4. Any companies to always include or always block.
-5. How to present experience: the exact figure, or a range (e.g. "1-2 years") because some early roles were remote/part-time alongside college. If a range, set `experience_display` and list those companies in `remote_roles` so the resume shows "Remote" for them.
-Write the answers into `profile.md`.
+## Step 2 — Search Profile
+Seed `DATA_DIR/profile.md` from `shared/templates/profile.md` using the master resume: 2–5 target titles, role families, exact experience (`Xy Ym`), experience band, career stage, core skills (JD spelling), and domain.
+Ask in one concise batch (using `ask_question` or structured prompts where available):
+1. Confirm or adjust target job titles.
+2. Priority cities, relocation openness, remote preference (`no` / `india` / `global`), and work mode.
+3. Company-type filter defaults (`product`, `startup`, `gcc`, `ai_lab` = `keep`; `consulting`, `services` = `fallback`; `staffing` = `drop`).
+4. Any companies to always allow or always block.
+5. Experience display preference: exact figure or an outward range (e.g. `"1-2 years"`) if early roles were remote/part-time alongside college (`experience_display` + `remote_roles` so resume dates/titles stay exact while those roles display `"Remote"`).
+Save to `DATA_DIR/profile.md`.
 
-## Step 3 — Compensation, notice period, dealbreakers
-Ask in one natural question: current CTC (total, and fixed part), expected CTC policy (market rate per role, or one fixed number), lowest acceptable, notice period or LWD if serving notice, buyout, must-haves, nice-to-haves, dealbreakers (e.g. service bond, night shift, C2H, sales roles). Save `DATA_DIR/preferences.md` from the template. Say that the minimum CTC is used only for filtering and never written into messages.
+## Step 3 — Compensation, Notice Period & Dealbreakers
+Ask in one natural message: current CTC (total and fixed in LPA), expected CTC policy (`market` per-role inside posted band, or `fixed` number), private minimum acceptable CTC (never written into messages), notice period or Last Working Day (LWD) if serving notice, buyout availability, must-haves, nice-to-haves, and dealbreakers (e.g., service bond, night shifts, C2H, sales roles). Save `DATA_DIR/preferences.md`.
 
-## Step 4 — Application data
-Seed `DATA_DIR/application-data.md` from the template with everything already known (resume contact info, CTC, notice, locations). Show the remaining blanks once (pincode, how-did-you-hear default, shifts, bond) and let the user fill or skip. Never collect Aadhaar/PAN/passport/bank details or DOB.
+## Step 4 — Application Form Data
+Seed `DATA_DIR/application-data.md` with known resume and preference values. Present only remaining optional blanks once (pincode, default "how did you hear", shift willingness, bond stance). Never store Aadhaar, PAN, passport, bank details, or DOB.
 
-## Step 4.5 — Email account check
-The email on the resume is the one recruiters will reply to. If an email connector (Gmail/Outlook) is connected, check which address it is (search the sent folder and read the sender). If it differs from the resume email, tell the user: cold-email drafts and alert reading would use the wrong inbox; reconnect the connector with the resume address (Claude can hold one Gmail account at a time). Never send from an address that differs from the resume without the user's say-so.
+## Step 4.5 — Email Account Verification
+If an email connector or plugin (e.g., Gmail/Outlook) is active, check the connected sender address. Warn the user if it differs from the resume email so cold-email drafts and job-alert parsing never use the wrong inbox. Never send mail from a mismatched address without explicit approval.
 
-## Step 5 — LinkedIn contacts (optional, recommended)
-Explain in one line why: referrals are one of the strongest channels in India, and `referral-scan` uses this list. Export steps:
-1. linkedin.com → Settings & Privacy → Data privacy → Get a copy of your data
-2. Choose "Connections" only → Request archive
-3. Download from the email link (usually minutes), unzip, find `Connections.csv`
-4. Upload it here
-Save as `DATA_DIR/linkedin-contacts.csv`. LinkedIn's export starts with a few note lines before the header row (`First Name,Last Name,URL,Email Address,Company,Position,Connected On`); keep the file as is, readers skip to the header. Report how many contacts and companies were imported. Skip is fine.
+## Step 5 — LinkedIn Connections (Optional)
+Explain briefly that referrals are one of the highest-converting channels in India and `referral-scan` uses this export:
+1. LinkedIn → Settings & Privacy → Data privacy → Get a copy of your data
+2. Select "Connections" only → Request archive
+3. Download, extract `Connections.csv`, and provide it here
+Save untouched as `DATA_DIR/linkedin-contacts.csv` (readers skip LinkedIn's top note lines automatically). Report contact and company counts. Allow skipping.
 
-## Step 6 — Work-history interview
-Goal: raw material richer than the resume, so tailoring never has to invent anything. Go role by role, most recent first, plus the 2–3 strongest projects (important for freshers and early-career candidates). For each:
-1. "What did <company> do, and what was your job really about?"
-2. "Biggest wins? Numbers if you have them: users, latency, accuracy, ₹ saved, time saved, team size."
-3. "What was hard, what did you decide, and why did you move on?"
-Probe vague answers once ("roughly how many?"); don't interrogate. Capture the user's own phrasing in "Notable quotes". Save `DATA_DIR/work-history.md` using `shared/templates/work-history.md`, with a **Metrics bank** table. Every metric must be something the user said.
-If the user wants to stop midway, save what exists and note which roles are left; `setup interview` resumes.
+## Step 6 — Work-History Interview
+Gather concrete stories and metrics beyond the terse resume so tailoring never fabricates details. Cover each role (most recent first) plus 2–3 key projects (especially for freshers/early-career candidates):
+1. What the company/project did and what your core ownership was.
+2. Measurable wins (users, latency, accuracy, ₹ saved, hours saved, team size).
+3. Hardest technical/product challenge, decisions made, and reason for moving on.
+Follow up lightly once on vague metrics; never interrogate. Record verbatim phrasing under "Notable Quotes" and compile a **Metrics Bank** in `DATA_DIR/work-history.md`. If paused partway, save progress and note remaining roles so `setup interview` can resume.
 
-## Step 7 — Tracker and summary
-Create `tracker.csv` by running `python3 <plugin root>/skills/tracker/scripts/tracker.py init DATA_DIR/tracker.csv`.
-Finish with:
-- **Set up**: resume (parse check result), target roles + cities, CTC/notice captured, company filter, contacts imported (or skipped), interview (roles covered).
-- **Next**: `/job-hunt-india:job-alerts` to get phone alerts every few hours; `/job-hunt-india:find-jobs` → pick jobs → `/job-hunt-india:apply <job #>`; `/job-hunt-india:referral-scan` if contacts were imported; `/job-hunt-india:tracker` any time.
-- One tip: set up saved-search email alerts on LinkedIn, Naukri, Instahyre and Hirist. If an email connector (Gmail/Outlook) is connected, find-jobs reads them, and alert emails are the most reliable source of fresh jobs.
+## Step 7 — Initialize Tracker & Wrap Up
+Run:
+```bash
+python <plugin root>/skills/tracker/scripts/tracker.py init DATA_DIR/tracker.csv
+```
+(Use `python3` on POSIX systems if `python` is unavailable.)
+Summarize setup status and suggest next actions: `job-alerts` (scheduled phone/chat alerts), `find-jobs` → `apply`, `referral-scan` (if contacts imported), and `tracker`. Remind the user to enable saved-search email alerts on LinkedIn, Naukri, Instahyre, and Hirist pointing to their resume email.

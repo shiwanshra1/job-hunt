@@ -1,0 +1,18 @@
+{
+  "name": "job-hunt-india",
+  "displayName": "Job Hunt India",
+  "version": "0.3.0",
+  "description": "End-to-end AI job-hunting copilot for the Indian market (Antigravity & Claude): verifies live fresh jobs, runs multi-parser ATS checks, tailors A4 resumes without fabrication, drafts outreach & referrals, assists with portal forms, and schedules recurring job alerts.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Set up my Job Hunt India profile and run an ATS check on my resume",
+    "Find fresh AI & backend engineering jobs in Bengaluru posted in the last 48 hours",
+    "Tailor my resume for this job description without inventing any experience"
+  ],
+  "author": {
+    "name": "Shiwansh Rai",
+    "url": "https://github.com/shiwanshra1"
+  },
+  "homepage": "https://github.com/shiwanshra1/job-hunt",
+  "repository": "https://github.com/shiwanshra1/job-hunt"
+}

@@ -1,38 +1,50 @@
 # Job Hunt India
 
-**An open-source AI job-hunting copilot for the Indian market, built as a Claude plugin.**
+**An open-source AI job-hunting copilot for the Indian market — built to run natively in both Antigravity and Claude.**
 
-It finds fresh roles across Indian job boards and company career pages, rebuilds your resume for each job so ATS software can actually read it, writes your cover letters, recruiter and referral messages, fills application forms for you to approve, and sends new matches to your phone every few hours.
+It discovers fresh roles across Indian job boards and company career portals, checks how ATS parsers read your resume and rebuilds it cleanly, tailors one-page A4 resumes per job without inventing experience, drafts cover letters, recruiter outreach, and referral messages, assists with career-portal application forms for your explicit approval, and schedules recurring fresh-job checks.
 
-It never invents experience, never logs in as you, never automates LinkedIn or Naukri, and never submits or sends anything without your yes.
+It never fabricates experience, never logs in as you, never automates LinkedIn or Naukri, and never submits or sends anything without your explicit yes.
+
+---
+
+## 45-Second Teaser
+
+<p align="center">
+  <a href="assets/job-hunt-india-teaser.mp4">
+    <img src="assets/teaser-poster.png" alt="Watch the 45-second Job Hunt India teaser" width="320" />
+  </a>
+</p>
+
+> **[Watch the 45-second teaser video (`assets/job-hunt-india-teaser.mp4`)](assets/job-hunt-india-teaser.mp4)** — 1080×1920 vertical walkthrough with storytelling voiceover & backing track ([script](docs/teaser-reel-script.md)).
 
 ---
 
 ## Why this exists
 
-Job hunting in India is a volume game played with bad tools:
+Job hunting in India is a volume game played with broken tools:
 
-- **Most resumes are partly invisible to ATS.** Designer PDFs (Canva, Figma, fancy fonts) often parse with every bullet point detached from its job. The recruiter's system sees your jobs with *zero* achievements. You never find out.
-- **"Posted today" is often a lie.** Aggregators and search results show stale dates. In our first real run, 3 of 5 jobs labelled "posted an hour ago" were already closed.
-- **Tailoring takes 30–45 minutes per job**, so people send one generic resume everywhere and wonder why nobody replies.
-- **Indian hiring has its own rules** that global tools ignore: CTC in LPA, notice periods and last working days, "1–2 years" experience bands, referrals with job IDs, Naukri and Instahyre, Darwinbox and Keka portals.
+- **Most designer resumes break in ATS parsers.** Canva/Figma or multi-column PDFs often extract every bullet point detached from its job title. The recruiter's ATS sees your roles with *zero* achievements.
+- **"Posted today" is frequently stale.** Aggregators and search snippets show closed listings as fresh. Job Hunt India opens employer pages directly to verify they are live and genuinely new.
+- **Manual tailoring takes 30–45 minutes per role**, pushing applicants to spam one generic PDF everywhere.
+- **Indian hiring has its own conventions** that global tools ignore: CTC in LPA (fixed vs total), notice periods and last working days, experience bands (`1–2 years`), referrals with Job IDs, Naukri and Instahyre, Darwinbox and Keka portals.
 
-Job Hunt India handles all of that, honestly.
+Job Hunt India handles all of that honestly.
 
 ## What it does
 
-| Skill | Command | What happens |
+| Skill | Command / Prompt | What happens |
 |---|---|---|
-| **Setup** | `/job-hunt-india:setup` | Reads your resume and checks how an ATS sees it (and rebuilds it cleanly if it's broken). Saves target roles, cities, remote preference, company types to skip, CTC, notice period, and how you want your experience shown. |
-| **Find jobs** | `/job-hunt-india:find-jobs` | Searches LinkedIn, Naukri, Instahyre, foundit, Wellfound, Cutshort, Hirist, IIMJobs, Unstop, company portals (Workday, Greenhouse, Lever, Ashby, Darwinbox, Keka, Zoho Recruit) and remote boards. Opens every job page to confirm it's really open and really new. Filters IT services and staffing agencies. Scores fit out of 100. |
-| **Tailor resume** | `/job-hunt-india:tailor-resume` | Maps the job description to your real experience, rewrites in the JD's wording, keeps it to one A4 page, runs a 17-point ATS check, and reports your keyword match before → after plus honest gaps. |
-| **Cover letter & outreach** | `/job-hunt-india:cover-letter` | One-page letter, LinkedIn note and DM, recruiter email, referral request with job ID, follow-up message. |
-| **Apply** | `/job-hunt-india:apply 1 3 5` | Builds a full apply pack per job, fills company career forms after you approve one plan, and asks before submitting. For LinkedIn and Naukri it prepares a copilot sheet and you click. |
-| **Referral scan** | `/job-hunt-india:referral-scan` | Finds openings at your LinkedIn connections' companies and drafts referral asks. |
-| **Job alerts** | `/job-hunt-india:job-alerts` | A scheduled check every ~3 hours: reads your job-alert emails for true posting times, searches every source, verifies each job, pushes matches to your phone and leaves cold-email drafts in Gmail. |
-| **Tracker** | `/job-hunt-india:tracker` | Your pipeline in a CSV: follow-ups due, silent applications, response rates by source, referrals vs cold applies. |
+| **Setup** | `/job-hunt-india:setup` | Audits your resume with `ats_check.py` (and rebuilds cleanly if reading order fails). Captures target roles, cities, remote preferences, company filters, CTC in LPA, notice period, and a work-history interview. |
+| **Find jobs** | `/job-hunt-india:find-jobs` | Searches LinkedIn, Naukri, Instahyre, foundit, Wellfound, Cutshort, Hirist, IIMJobs, Unstop, company ATS portals (Workday, Greenhouse, Lever, Ashby, Darwinbox, Keka, Zoho Recruit), and remote boards. Verifies live postings, filters IT services/staffing agencies, and scores fit out of 100. |
+| **Tailor resume** | `/job-hunt-india:tailor-resume` | Maps JD requirements strictly to your verified history, rewrites in the JD's exact wording, fits one A4 page (DOCX + PDF), runs multi-parser ATS checks, and reports before → after keyword match plus honest gaps. |
+| **Cover letter & outreach** | `/job-hunt-india:cover-letter` | One-page A4 cover letter (DOCX + PDF), LinkedIn note and DM, recruiter email, referral request with Job ID, cold email draft, and 7-day follow-up. |
+| **Apply** | `/job-hunt-india:apply 1 3 5` | Builds a full apply pack per job, fills company career-portal forms using Antigravity's `browser` subagent or Claude's browser tools after you approve one plan, and asks before submitting. Prepares copilot sheets for LinkedIn and Naukri. |
+| **Referral scan** | `/job-hunt-india:referral-scan` | Scans your LinkedIn Connections export for open roles at connections' companies and drafts referral requests with Job IDs. |
+| **Job alerts** | `/job-hunt-india:job-alerts` | Schedules recurring checks every ~3 hours (`schedule` cron in Antigravity or scheduled tasks in Claude), verifies live openings, delivers top matches, and prepares draft-only cold emails. |
+| **Tracker** | `/job-hunt-india:tracker` | CSV pipeline tracking (`tracker.py`): due follow-ups, silent applications (21+ days), response rates by source, and referral vs cold-apply conversion. |
 
-Plain English works too: *"find me GenAI roles in Bengaluru"*, *"tailor my resume for this JD"*, *"apply to 2 and 4"*, *"what should I follow up on?"*
+Plain English works directly in both Antigravity and Claude: *"find me GenAI roles in Bengaluru"*, *"tailor my resume for this JD"*, *"apply to 2 and 4"*, *"what should I follow up on?"*
 
 ## How it works
 
@@ -47,80 +59,81 @@ flowchart LR
     F --> G[Outreach<br/>letter, recruiter, referral]
     G --> H[Apply<br/>you approve, then submit]
     H --> I[Tracker<br/>follow-ups]
-    C -. every 3 hours .-> J[Phone alert<br/>+ Gmail drafts]
+    C -. every 3 hours .-> J[Alerts<br/>+ email drafts]
 ```
 
 ## Install
 
+### Antigravity
+1. **Global plugin (all workspaces):** clone or copy this repository to `~/.gemini/config/plugins/job-hunt-india` (Windows: `%USERPROFILE%\.gemini\config\plugins\job-hunt-india`).
+   ```bash
+   git clone https://github.com/shiwanshra1/job-hunt ~/.gemini/config/plugins/job-hunt-india
+   ```
+2. **Workspace-only plugin:** place it inside `.agents/plugins/job-hunt-india/` in your project root.
+3. Antigravity automatically discovers `plugin.json`, `rules/AGENTS.md`, `agents/source-scout.md`, and all 8 `skills/*/SKILL.md` modules.
+
+### Claude Code & Claude Desktop
 **Claude Code**
-```
+```bash
 /plugin marketplace add shiwanshra1/job-hunt
 /plugin install job-hunt-india@job-hunt-india
 ```
 
-**Claude desktop app**
-Download this repo as a ZIP, rename it to `job-hunt-india.plugin`, and open it (or upload it under Plugins).
+**Claude Desktop**
+Download this repository as a ZIP, rename it to `job-hunt-india.plugin`, and upload/open it under Plugins.
 
-Then run:
-```
-/job-hunt-india:setup
+Then start with:
+```text
+Set up my Job Hunt India profile (or /job-hunt-india:setup)
 ```
 
 ## Quick start (10 minutes)
 
-1. **Setup:** upload your resume. If the ATS check fails, accept the clean rebuild.
-2. **Find:** run `find-jobs` and pick the job numbers you like.
-3. **Apply:** run `apply 1 3 5`, review the plan, approve, and confirm each submit.
-4. **Automate:** run `job-alerts` once, so new matches reach your phone.
+1. **Setup:** share your resume. If the multi-parser ATS check fails, accept the clean A4 rebuild.
+2. **Find:** run `find-jobs` and pick the job numbers you want.
+3. **Apply:** run `apply 1 3 5`, review the fill plan, approve, and confirm each submission.
+4. **Automate:** run `job-alerts` once to schedule recurring checks.
 5. **Follow up:** run `tracker` every couple of days.
 
 ## Works best with
 
-- **Claude in Chrome** or the desktop app's **built-in browser**, for filling career-portal forms and reading job boards the way you see them.
-- **Gmail connected with the same address as your resume**, so cold-email drafts come from the right inbox and job-alert emails can be read.
-- **Saved job alerts** on LinkedIn, Naukri and Unstop, sent to that email. They're the most reliable source of fresh jobs.
-- Python 3 and LibreOffice for building the DOCX and PDF files (python-docx and pypdf install themselves).
+- **Antigravity built-in `browser` subagent** (or **Claude in Chrome** / desktop browser) for scanning and filling company ATS forms.
+- **Antigravity `schedule` daemon** (or **Claude scheduled tasks**) for recurring 3-hour job alerts.
+- **Email integration (Gmail/Outlook)** matching your resume email, for reading job-alert emails and saving cold-email drafts.
+- **Python 3** (`python-docx`, `pypdf`, `reportlab`) and optionally **LibreOffice** (`soffice`) for DOCX + PDF generation.
+
+## Testing
+
+The repository includes an automated `pytest` suite covering resume generation, ATS reading-order failure detection, cover letters, CSV pipeline tracking, and plugin/skill validation:
+
+```bash
+pytest
+```
 
 ## Honest limits
 
-- **It won't apply on LinkedIn or Naukri for you.** Their terms ban automation, and flagged accounts lose visibility with recruiters. You get everything prepared and click once.
-- **Job boards rate-limit.** Search too fast and LinkedIn returns "too many requests". The plugin backs off rather than risk your network.
-- **Search engines lag.** Without alert emails, expect fewer verified-fresh jobs. Paste any job link and it's processed the same way.
-- **Portals that need sign-in or OTP** (Workday, SuccessFactors, Darwinbox) wait for you to sign in.
-- **Mass applying hurts.** The plugin is built for 20–30 well-targeted applications a day, not 150 copy-paste ones.
+- **No LinkedIn or Naukri auto-submission:** their terms prohibit automation. You get tailored answers and files and click submit yourself.
+- **Rate limits apply:** aggressive scraping triggers `429` blocks. The plugin backs off automatically.
+- **Search indexing lags:** native job-alert emails give the freshest timestamps; pasted job links work anytime.
+- **Login/OTP portals** (Workday, SuccessFactors, Darwinbox) pause for you to sign in directly.
+- **Quality over spam:** designed for 20–30 targeted applications per day, not blind mass-applying.
 
 ## Safety rules (built in, not optional)
 
-- Never fabricates employers, titles, dates, skills, metrics, jobs, links or email addresses.
+- Never fabricates employers, titles, dates, skills, metrics, jobs, links, or email addresses.
 - Never logs in, creates accounts, enters passwords or OTPs, or solves CAPTCHAs.
 - Never submits an application or sends a message without an explicit yes for that item.
-- Never stores Aadhaar, PAN, passport or bank details.
-- Cold emails go only to addresses printed on the posting or the company's own site, and only as drafts.
+- Never stores Aadhaar, PAN, passport, or bank details.
+- Cold emails go only to verified addresses printed on the posting or official site, and only as drafts.
 
 ## Your data
 
-Everything stays in a `job-hunt/` folder in your working folder: resume, profile, preferences, standard form answers, tracker, and one folder per job with the posting, tailored resume, match report and messages. Nothing about you is stored in the plugin itself.
-
-## Roadmap
-
-- [ ] Connector version, usable from any Claude chat without installing a plugin
-- [ ] Teaser video and demo walkthrough (script: [docs/teaser-reel-script.md](docs/teaser-reel-script.md))
-- [ ] Naukri and Unstop profile optimiser
-- [ ] Interview prep from the job description and your work-history stories
-- [ ] Offer comparison (fixed vs variable, notice buyout, relocation)
-
-## Contributing
-
-Issues and pull requests are welcome, especially:
-- ATS portal patterns that have changed (Darwinbox, Keka, SuccessFactors, Zoho Recruit)
-- New Indian job sources
-- Better fit-scoring for non-engineering roles
+All personal data lives in `job-hunt/` in your active working folder (or `~/job-hunt/`): master resume, profile, preferences, standard form answers, tracker CSV, and per-job output folders. Nothing personal is stored inside the plugin itself.
 
 ## What changed
 
 See [CHANGELOG.md](CHANGELOG.md).
 
-## Credits
+## License & Author
 
-Built by [Shiwansh Rai](https://github.com/shiwanshra1) with Claude. MIT licensed.
-Adapted from [job-hunt-copilot](https://github.com/chavan-omkar/job-hunt-copilot) by Omkar Chavan (MIT) and [proficiently-claude-skills](https://github.com/proficientlyjobs/proficiently-claude-skills) by Proficiently (MIT).
+Built by [Shiwansh Rai](https://github.com/shiwanshra1). Licensed under the [MIT License](LICENSE).

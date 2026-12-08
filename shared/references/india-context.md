@@ -1,41 +1,39 @@
-# Indian Hiring Context
+# Indian Hiring Conventions
 
-Use these conventions everywhere: forms, resumes, messages, filters.
+Apply these standards across job searches, resumes, application forms, and outreach.
 
-## Money
-- CTC = annual Cost To Company, quoted in **LPA** (lakhs per annum). 1 LPA = ₹1,00,000/year. 12.5 LPA = ₹12,50,000.
-- Always ask/record **current CTC**, **expected CTC**, and whether current CTC includes variable pay / ESOPs. Fixed vs variable matters in negotiations. Many forms ask **total** and **fixed** compensation as separate required fields: store both.
-- **Expected CTC policy** (set in setup): `market` = for each job, put a figure inside the posted range (low end of the band if it's a stretch role, middle otherwise), or the typical band for that role/city/experience if no range is posted; never below the candidate's private minimum. `fixed` = always the stored number. Free-text fields may say "Open to discussion, as per market standards" when the candidate prefers.
-- Forms ask in different units: LPA, ₹ per annum, ₹ per month, or ranges. Convert exactly; never round silently. Monthly in-hand ≠ CTC/12, so never fill an "in-hand" field from CTC — ask.
-- Remote-global roles quote USD/EUR. Show the INR equivalent only as "approx." and state the rate used.
-- Salary questions are optional to disclose in messages; ask the user before putting CTC into any cover letter or recruiter email.
+## Compensation (CTC)
+- Quote annual Cost To Company in **LPA** (lakhs per annum; 1 LPA = ₹1,00,000/yr).
+- Track **total CTC** and **fixed CTC** separately because Indian portals frequently require both.
+- **Expected CTC policy** (set during setup):
+  - `market`: select a figure inside the role's posted band (lower end for stretch roles, midpoint otherwise) or typical market band for role/city/experience, never below the candidate's private minimum.
+  - `fixed`: always use the stored target figure.
+  - Use "Open to discussion, as per market standards" in free-text fields if the user prefers.
+- Convert units accurately when portals ask for annual ₹, monthly ₹, or LPA. Never derive monthly in-hand pay from CTC/12 — ask the user.
+- For global remote roles quoted in USD/EUR, display INR only as an approximation alongside the exchange rate used.
+- Keep CTC out of cover letters and cold emails unless the user explicitly asks to include it.
 
-## Notice period
-- Standard values: Immediate / 15 days / 30 days / 60 days / 90 days. "Serving notice" means already resigned: record the **Last Working Day (LWD)**.
-- An immediate joiner or someone serving notice with an LWD inside 30 days is a strong selling point. Put it in the recruiter email subject line and in the cover-letter close.
-- "Notice buyout": if the user says the employer allows buyout, record it; forms sometimes ask.
+## Notice Period & Availability
+- Common options: Immediate, 15 days, 30 days, 60 days, 90 days.
+- When "Serving notice", track the **Last Working Day (LWD)** and note whether **notice buyout** is available.
+- Immediate joiners or LWDs under 30 days are strong differentiators — highlight them in recruiter email subjects and cover-letter closings.
 
-## Experience
-- **Presentation rule.** Some candidates' early roles were remote/part-time alongside college, which many recruiters don't count. `profile.md` holds `experience_display` (e.g. "1-2 years"). When it is set, use exactly that range on every form, email and summary; never compute or state a precise figure (no "2y 7m", no "2.5 yrs"). Dropdowns: pick the option containing the range. Resume dates stay true and unchanged.
-- Roles the candidate marks as remote show "Remote" as their location on the resume (set `location` in the build JSON); never relabel a title (e.g. never add "Intern" or drop "Part-Time") unless the candidate asks.
-- Indian forms often write experience as `4.11` meaning **4 years 11 months**, not 4.11 years. Store as `Xy Ym` and convert per form ("Total experience (years)": 4.11 or 4 / dropdown "4-5 years").
-- "Relevant experience" is asked separately from total; compute it from roles that match the target role family and confirm once with the user.
-- Search bands: 0–1 yr → fresher/0–2 band; also search "entry level", "graduate", "SDE 1", "associate". Freshers additionally get Unstop, Internshala and campus/off-campus drives (see find-jobs search playbook).
+## Experience Reporting
+- **Outward-facing display (`experience_display`):** If early roles were part-time or remote alongside college, `profile.md` can specify an outward range such as `"1-2 years"`. Use that exact range in forms, emails, and summaries rather than an unrounded month count. Keep exact dates and titles unchanged on the resume, and set `location: "Remote"` for entries listed in `remote_roles`.
+- **Decimal convention:** Indian ATS dropdowns/inputs often expect `4.11` for **4 years 11 months**. Store raw experience as `Xy Ym` and convert to each form's format.
+- Track **relevant experience** separately from total experience.
+- For 0–1 yr candidates, search `0-2` bands alongside "entry level", "graduate", "SDE 1", "associate", plus fresher boards (Unstop, Internshala).
 
-## Locations
-- Spellings vary: Bengaluru/Bangalore, Gurugram/Gurgaon, Mumbai/Bombay, Navi Mumbai, Noida/Greater Noida, Delhi NCR (= Delhi + Noida + Gurugram + Ghaziabad + Faridabad), Chennai, Hyderabad, Pune, Kolkata, Ahmedabad, Kochi, Chandigarh/Mohali, Jaipur, Indore, Coimbatore, Thiruvananthapuram.
-- Search both spellings. Treat "Delhi NCR" as matching any NCR city.
-- Work modes: On-site / Hybrid (record days per week if stated) / Remote (India) / Remote (global).
+## Cities & Work Modes
+- Handle city spelling variants interchangeably: Bengaluru/Bangalore, Gurugram/Gurgaon, Mumbai/Bombay, Navi Mumbai, Noida/Greater Noida, Delhi NCR (Delhi, Noida, Gurugram, Ghaziabad, Faridabad), Hyderabad, Pune, Chennai, Kolkata, Ahmedabad, Kochi, Chandigarh/Mohali, Jaipur, Indore, Coimbatore, Thiruvananthapuram.
+- Work modes: On-site, Hybrid (note days/week if stated), Remote (India), Remote (global).
 
-## Resume norms (India)
-- A4 page size. 1 page up to ~5 years of experience, 2 pages above.
-- Include: name, +91 phone, email, city, LinkedIn, GitHub/portfolio for tech roles.
-- Exclude: photo, date of birth, marital status, father's name, religion, full postal address, "Declaration" paragraph, signature. These are old conventions and add nothing for product companies. Government/PSU applications are the exception; follow their format.
-- Education: degree, college, years, CGPA (if ≥ 7.0 or user wants it). 10th/12th marks only for freshers or if a form demands them.
+## Resume Formatting Norms
+- Use **A4** paper size: 1 page up to ~5 years of experience, max 2 pages above.
+- Include: full name, `+91` phone, email, city, LinkedIn, and GitHub/portfolio for engineering roles.
+- Exclude: photograph, DOB, marital status, father's name, religion, full street address, declaration block, or signature (unless required for government/PSU forms).
+- Include CGPA if ≥ 7.0 or requested; include 10th/12th scores only for freshers or mandatory portal fields.
 
-## Referrals
-- Referrals are among the strongest channels in Indian tech hiring. Most product companies run internal referral portals that need the **job ID / requisition ID** and the candidate's resume. Always capture the job ID when saving a posting.
-
-## Common Indian ATS / career portals
-Darwinbox (`*.darwinbox.in`), Keka (`*.keka.com/careers`), Zoho Recruit (`*.zohorecruit.in` / `.com`), SAP SuccessFactors (`*.successfactors.com`, `jobs.sap.com` style), Workday (`*.myworkdayjobs.com`), Oracle (Taleo `*.taleo.net`, Oracle Cloud `*.oraclecloud.com/hcmUI`), Greenhouse (`boards.greenhouse.io`, `job-boards.greenhouse.io`), Lever (`jobs.lever.co`), Ashby (`jobs.ashbyhq.com`), SmartRecruiters (`jobs.smartrecruiters.com`), iCIMS (`*.icims.com`), Freshteam / Recruitee / Breezy / Turbohire / others: treat as unknown ATS.
-URL patterns change. If a pattern doesn't match, identify the ATS from the page itself.
+## Referrals & Common Indian Portals
+- Internal referral portals almost always require the **Job ID / Requisition ID** alongside the resume — always capture it.
+- Common ATS hostnames: Darwinbox (`*.darwinbox.in`), Keka (`*.keka.com/careers`), Zoho Recruit (`*.zohorecruit.in` / `.com`), SAP SuccessFactors (`*.successfactors.com`), Workday (`*.myworkdayjobs.com`), Oracle (`*.taleo.net`, `*.oraclecloud.com/hcmUI`), Greenhouse (`boards.greenhouse.io`, `job-boards.greenhouse.io`), Lever (`jobs.lever.co`), Ashby (`jobs.ashbyhq.com`), SmartRecruiters (`jobs.smartrecruiters.com`), iCIMS (`*.icims.com`).

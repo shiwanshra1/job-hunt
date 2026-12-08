@@ -1,50 +1,48 @@
 ---
 name: find-jobs
-description: "This skill should be used when the user asks to \"find jobs\", \"find me fresh openings\", \"any new jobs for me\", \"jobs posted today / in the last 2 days\", \"search Naukri / LinkedIn / Instahyre / foundit / Wellfound / Cutshort / Hirist\", \"find remote jobs\", \"find off-campus / fresher jobs\", or runs /find-jobs with optional keywords. It searches Indian job boards, startup boards, company career portals and remote-global boards for recent postings that match the candidate's profile, verifies freshness, filters by company type, scores fit and saves a ranked shortlist."
-argument-hint: "optional keywords or title, e.g. 'GenAI engineer Bengaluru' or 'remote'"
+description: "Searches Indian job boards (LinkedIn, Naukri, Instahyre, foundit, Wellfound, Cutshort, Hirist, IIMJobs, Unstop), company career portals (Workday, Greenhouse, Lever, Ashby, Darwinbox, Keka, Zoho Recruit), and remote-global boards for recent openings matching a candidate profile, verifies live status and freshness, filters company types, scores fit, and saves a ranked shortlist."
+argument-hint: "optional keywords, city, 'remote', 'fresher', or specific source name"
 ---
 
 # Find Fresh Jobs
 
-Read first: `shared/references/ground-rules.md`, `data-directory.md`, `india-context.md`, `company-filter.md`, `fit-scoring.md` (plugin root = two folders above this skill's base directory). Then this skill's `references/search-playbook.md`, `references/rate-limits.md`, `references/instahyre-hirist.md`.
+Load first: `shared/references/ground-rules.md`, `shared/references/data-directory.md`, `shared/references/india-context.md`, `shared/references/company-filter.md`, `shared/references/fit-scoring.md`, plus `skills/find-jobs/references/search-playbook.md`, `rate-limits.md`, and `instahyre-hirist.md`.
 
-## Step 1 — Load profile
-Resolve `DATA_DIR`. Read `profile.md` and `preferences.md` (missing → tell the user to run setup; if they pasted a resume, derive a temporary profile and continue).
-`$ARGUMENTS` overrides for this run only: extra keywords/titles, a city, `remote`, `fresher`, or a source name ("only Wellfound").
-Confirm in one line: "Searching <titles> in <cities> (+remote), <band> yrs, last <freshness_hours>h, sources: <tiers>."
-Read `cooldown.md` and skip sites still blocked.
+## Step 1 — Load Profile & Overrides
+Resolve `DATA_DIR` and load `profile.md` and `preferences.md` (if absent, prompt the user to run `setup`; if they pasted a resume directly, derive a temporary profile and continue).
+Apply run-only overrides from arguments (extra role titles, keywords, city, `remote`, `fresher`, or a single source).
+Confirm scope in one line: `"Searching <titles> in <cities> (+remote), <band> yrs, last <freshness_hours>h, sources: <tiers>."`
+Check `DATA_DIR/cooldown.md` and skip any rate-limited site whose cooldown has not expired.
 
-## Step 2 — Search sources in parallel
-Pick tiers from the playbook: A + B + C always; D if `remote: global` (or the run asks for remote); E if career_stage is fresher/early; F if an email connector is connected (check connected tools; don't ask).
-- **Subagents available** (Claude Code / chat with the Agent tool): in ONE message launch one `source-scout` agent per source group: (1) LinkedIn, (2) Naukri + foundit + Indeed, (3) Instahyre, (4) Hirist + IIMJobs, (5) Wellfound + Cutshort + YC + Uplers, (6) company portals (tier C), (7) remote boards (tier D, if used), (8) freshers (tier E, if used). Pass: source group, profile summary, preferences dealbreakers, current date/time, freshness_hours, plugin root path. Run alert-email reading (tier F) in the main session meanwhile.
-- **No subagents** (e.g. Cowork): run all search queries for all sources in parallel, then fetch pages in rounds of at most one page per site per round, all sites in parallel within a round, per `rate-limits.md`.
-Merge results into one candidate list.
+## Step 2 — Search Sources in Parallel
+Select source tiers per `search-playbook.md`: A + B + C always; D if `remote: global` or `remote` requested; E if `career_stage` is `fresher`/`early`; F if an email connector is available.
+- **When subagents are supported** (Antigravity `invoke_subagent` with `source-scout` or `research`, or Claude Code Agent tool with `source-scout`): launch parallel scouts by source group: (1) LinkedIn, (2) Naukri + foundit + Indeed, (3) Instahyre, (4) Hirist + IIMJobs, (5) Wellfound + Cutshort + YC + Uplers, (6) company ATS portals (Tier C), (7) remote boards (Tier D, if enabled), (8) fresher/freelance boards (Tier E/E2, if enabled). Pass source group, profile summary, dealbreakers, current timestamp, `freshness_hours`, and `<plugin root>`. Check alert emails (Tier F) in parallel in the main session.
+- **Without subagents:** run web search queries across groups, then inspect candidate pages round-robin (at most one fetch per site per round) following `rate-limits.md`.
+Merge all returned candidates into a unified list.
 
-## Step 3 — Verify, filter, score
-For each candidate:
-1. **Freshness.** Search snippets lie: in field use, 3 of 5 "posted an hour/a day ago" snippets (foundit, aggregators) were already **closed**, and a Wellfound "2 days ago" was a month old. So a snippet age alone never verifies anything except for Naukri (whose pages can't be fetched; mark those "unverified"). Open the page; if it says "no longer accepting applications", 404s, or the board is inactive, drop it. Aggregator/mirror sites (bayt, aijobs.net, getmereferred, jobera, builtin "reposted") only point to a job: follow through to the employer's own page or ATS before keeping it. Verified = a date or relative age within `freshness_hours`, read from the fetched page, connector data, a search snippet that clearly belongs to that job, or an alert email's send time. Never infer freshness from ranking, fit or "Apply now". Show exact age ("5h", "1d"). No verifiable date → **Lead**: apply stale-ID rules for Instahyre/Hirist, drop "likely older" ones, keep max 5 leads, newest first.
-2. **Company type** per `company-filter.md` → keep / fallback / drop. Apply allow/block lists.
-3. **Dealbreakers and experience** per `fit-scoring.md`.
-4. **Dedupe** the same role across boards. Keep the direct employer/ATS link as the primary apply link, list board links as alternates. Capture the **job ID / requisition ID** when visible (needed for referrals).
-5. **Score** 0–100 per `fit-scoring.md`. If `linkedin-contacts.csv` exists, add the network bonus and note the contact's name and position.
+## Step 3 — Verify Freshness, Filter & Score
+For every candidate:
+1. **Verify live status and age:** Search snippets frequently advertise closed or weeks-old postings as "posted today". Always inspect the destination page (except **Naukri**, whose pages must never be fetched — mark Naukri snippet-only matches `unverified`). Follow mirror/aggregator links through to the employer's own ATS page. Drop 404s, inactive boards, and "no longer accepting applications" postings. Mark **Verified** only when a concrete date/age within `freshness_hours` is observed on the live page, connector payload, tied snippet, or alert email timestamp. Display exact age (`5h`, `1d`). Candidates lacking a verifiable date become **Leads** (apply Instahyre/Hirist stale-ID cutoffs and keep at most 5 newest leads).
+2. **Company classification:** Apply `company-filter.md` (`keep` / `fallback` / `drop`) and allow/block lists.
+3. **Dealbreakers & scoring:** Score 0–100 using `fit-scoring.md`. Add `+5` network bonus when `linkedin-contacts.csv` contains a contact at that company.
+4. **Deduplicate:** Collapse cross-board duplicates of the same role, keeping the direct employer/ATS link as primary and board links as alternates. Record any visible **Job ID / Requisition ID**.
 
-## Step 4 — Present and save
-Above the table, one per-source summary line covering every source searched, with found → kept counts, even for zero ("LinkedIn 14→3 · Naukri 9→2 (snippets only) · Instahyre 6→2 · … · Workday 5→1").
+## Step 4 — Present & Persist
+Start with a single-line per-source funnel summary showing `found → kept` counts for every searched source (including zeros).
 
-**Fresh jobs (verified ≤ <freshness_hours>h)**: sorted by fit then newest. Columns: #, Role, Company, Type, Location/mode, Exp asked, Posted, Source, Fit, Contact, Link. Top 15 unless asked for more. If empty, say so plainly; never fill it with unverified jobs.
+- **Fresh jobs (verified ≤ `<freshness_hours>`h):** sorted by fit descending, then newest. Columns: `#`, `Role`, `Company`, `Type`, `Location/Mode`, `Exp Asked`, `Posted`, `Source`, `Fit`, `Contact`, `Link`. Show top 15 unless asked for more. Never pad with unverified leads.
+- **Fallback options** (`consulting`/`services` set to `fallback`): up to 5 rows.
+- **Leads (posting date unknown):** up to 5 rows, clearly labelled `"verify posted date before applying"`.
 
-**Fallback options** (company types set to fallback): max 5, same columns.
+Add a brief note on recurring skill gaps spotted across postings and the count of filtered services/staffing/closed listings.
 
-**Leads (posting date unknown)**: max 5, labelled "check the posted date before applying".
-
-Below: one line on patterns worth acting on (e.g. "4 roles want LangGraph, which isn't on your resume"), and how many services/staffing/stale posts were filtered.
-
-Save `DATA_DIR/jobs-YYYY-MM-DD.md` (append a `## HH:MM run` section if the file exists) with every kept job, its JD text, job ID, links and score, so tailoring and apply can reuse it without refetching. Add every High/Medium job to the tracker with status `found`:
-`python3 <plugin root>/skills/tracker/scripts/tracker.py add DATA_DIR/tracker.csv --company "<C>" --role "<R>" --url "<U>" --source "<S>" --fit <score> --job-id "<ID>"` (it skips duplicates by URL).
-
-End with: "Pick job numbers and I'll tailor + prepare the application (`/job-hunt-india:apply 1 3 5`), or ask for referral messages for the ones with contacts."
+Save full job snapshots (including JD text, job IDs, links, and scores) to `DATA_DIR/jobs-YYYY-MM-DD.md` (append a `## HH:MM run` section if today's file exists). Register all High/Medium jobs in the tracker:
+```bash
+python <plugin root>/skills/tracker/scripts/tracker.py add DATA_DIR/tracker.csv --company "<C>" --role "<R>" --url "<U>" --source "<S>" --fit <score> --job-id "<ID>"
+```
+Close by inviting the user to pick job numbers for `apply` or ask for referral messages where contacts exist.
 
 ## Rules
-- Never fabricate a job, company, link, date or contact. Every row's URL came from a tool result.
-- Never log in to any job site or automate a user account. Respect `rate-limits.md`.
-- If the user pastes links or JD text, process them through Steps 3–4 the same way.
+- Never fabricate a posting, company, date, contact, or URL. Every URL must come directly from a tool result.
+- Never log in to job boards or automate user accounts.
+- Process pasted JDs or URLs from the user through Steps 3–4 identically.

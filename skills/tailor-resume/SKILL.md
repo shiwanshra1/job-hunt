@@ -1,64 +1,68 @@
 ---
 name: tailor-resume
-description: "This skill should be used when the user asks to \"tailor my resume\", \"customize my CV for this job\", \"make my resume ATS friendly\", \"check my ATS score\", \"add keywords from this JD\", \"optimize my resume for this role\", or runs /tailor-resume with a job number, job link or pasted JD. It rewrites the master resume for one job without inventing anything and produces an ATS-safe A4 DOCX + PDF and a keyword match report."
-argument-hint: "job number from the last search, job URL, or pasted JD"
+description: "Rewrites a candidate's master resume for a specific job description without inventing experience, produces an ATS-safe single-column A4 DOCX and PDF, runs a multi-parser ATS verification suite, and reports keyword match improvement plus honest skill gaps."
+argument-hint: "job number from latest search, job URL, or pasted job description"
 ---
 
 # Tailor Resume
 
-Read first: `shared/references/ground-rules.md`, `data-directory.md`, `india-context.md` (plugin root = two folders above this skill's base directory), and this skill's `references/ats-rules.md` and `references/keyword-extraction.md`. Scripts are in this skill's `scripts/` folder.
+Load first: `shared/references/ground-rules.md`, `shared/references/data-directory.md`, `shared/references/india-context.md`, plus `skills/tailor-resume/references/ats-rules.md` and `keyword-extraction.md`. Scripts live in `skills/tailor-resume/scripts/`.
 
 ## Inputs
-1. **Job**: a number from the latest `DATA_DIR/jobs-*.md`, a URL (fetch it; for Naukri/LinkedIn ask the user to paste the JD if the fetch is blocked), or pasted JD text. Create `DATA_DIR/output/<Company>_<Role>/posting.md` with title, company, location, job ID, link, date found and the full JD.
-2. **Sources of truth**: the master resume in `DATA_DIR/resume/` plus `DATA_DIR/work-history.md` (interview material: more accomplishments and metrics than the resume). Anything in either is usable. Nothing else is. Never edit the master file.
+1. **Target posting:** Resolve a job number from the newest `DATA_DIR/jobs-*.md`, fetch a provided URL (or ask the user to paste the JD if Naukri/LinkedIn blocks fetching), or accept pasted JD text. Save `DATA_DIR/output/<Company>_<Role>/posting.md` with title, company, location, job ID, URL, date found, and full JD.
+2. **Ground truth:** Only the master resume in `DATA_DIR/resume/` and `DATA_DIR/work-history.md` are valid sources of candidate claims. Never edit the original master resume.
 
-## Step 0 — Parse check (first run, and whenever the master changes)
-1. Extract text in stream order (`pdftotext file.pdf -` without `-layout`) and with pypdf. ATS parsers read stream order, not visual order. For DOCX, convert to PDF first with LibreOffice.
-2. Flag: sentences cut mid-phrase, empty bullets, fragments collected at the end, empty skill lines, text in headers/footers/text boxes/tables, multi-column order scrambles, keywords split at line wraps ("eventdriven", "event- driven"), private-use bullet glyphs (U+F0B7), icons for contact details.
-3. Run `python3 scripts/ats_check.py <pdf> --pages <n>`. Its "reading order consistent across parsers" check catches the most damaging real-world failure: designer PDFs (Canva/Figma/Inter-font exports) whose bullets parse in a block at the end, so the ATS sees every job with zero bullets. Treat that FAIL as "rebuild the master".
-4. If problems exist, show what an ATS currently sees (a few lines), and offer a clean rebuild of the master with the builder, no wording changes. If accepted, save it as `DATA_DIR/resume/<Name>_master_clean.docx/.pdf` and record it as `master_resume` in `profile.md`.
+## Step 0 — ATS Parse Audit (First Run or Master Change)
+1. Run:
+   ```bash
+   python <skill dir>/scripts/ats_check.py <master_pdf> --pages <n>
+   ```
+   (Convert DOCX masters to PDF first via LibreOffice or `build_resume.py`.)
+2. `ats_check.py` compares stream extraction (`pypdf`) against visual/layout order (`pdftotext` or `pypdf` layout mode) to catch designer PDFs (Canva/Figma exports) whose bullets detach into an orphan block at the bottom, plus private-use bullet glyphs (`U+F0B7`), split compound hyphens, dangling line wraps, missing standard headings, and unparseable phone/email lines.
+3. If checks fail, show a short snippet of the broken ATS extraction and offer a clean single-column rebuild via `build_resume.py` without changing any wording. Save accepted rebuilds as `DATA_DIR/resume/<Name>_master_clean.docx/.pdf` and record `master_resume` in `profile.md`.
 
-## Step 0.5 — Learn the master's style
-Record in `profile.md` under `resume_style`: section names and order, headline format, bullet pattern, page count, how metrics are written. Keep all of it when tailoring. Bullets follow **action verb + what was built/led + key tech → outcome → measurable impact**. When rewording, change keyword phrasing and order; never drop or weaken a metric.
+## Step 0.5 — Capture Master Style
+Record `resume_style` in `profile.md` (section order, heading names, bullet structure, page count, metric style) so tailored versions keep the candidate's authentic structure. Keep the action-verb + build/ownership + tech + measurable-impact pattern; never weaken or drop real metrics.
 
-## Step 1 — Analyse the JD
-Extract three buckets per `keyword-extraction.md`: **must-have**, **nice-to-have**, **context terms**. Keep the JD's exact spelling ("Node.js", "CI/CD", "LangChain", "Power BI"). Note seniority signals and the JD's own title.
+## Step 1 — Extract JD Keywords
+Group keywords per `keyword-extraction.md` into **must-have**, **nice-to-have**, and **context terms**, preserving exact JD spelling (`Node.js`, `CI/CD`, `FastAPI`, `LangGraph`).
 
-## Step 2 — Map honestly
-For each keyword:
-- **Present**: same wording already in resume/work-history.
-- **Present, different wording**: evidence exists under another name → rephrase to the JD term.
-- **Adjacent**: related but not the same (JD wants GCP, candidate has AWS) → don't claim it; mention in the gap report with an honest phrasing the user can confirm.
-- **Missing**: no evidence → gap report only.
-If any Adjacent/Missing item is a must-have, ask the user ONCE, in one message listing all of them, whether they have that experience. Add only what they confirm, and note it in `work-history.md` so it's reusable.
-When running for several jobs at once (from apply), ask one combined question for all jobs.
+## Step 2 — Honest Mapping & Gap Check
+Classify each JD requirement:
+- **Present:** verbatim match already in master/work-history.
+- **Present (rephrase):** equivalent evidence exists under a different label → align wording to JD.
+- **Adjacent:** related skill only (e.g., AWS vs GCP) → do not claim; note honest framing in gap report.
+- **Missing:** no evidence → gap report only.
+If any **must-have** is Adjacent or Missing, ask the user once in a single batched question whether they actually have hands-on experience with those items. Include only confirmed items and log them into `work-history.md`.
 
-## Step 3 — Rewrite
-Follow `ats-rules.md`:
-1. **Headline + summary** (3–4 lines): mirror the JD title if truthful; total experience as stored (`1y 1m` → "1+ year"); 4–6 must-haves; one quantified result; "Immediate joiner" or "Available from <LWD>" when it's a selling point.
-2. **Skills**: grouped lines (e.g. Languages · AI/ML · GenAI & LLMOps · Data · Cloud & DevOps · Tools; adapt to domain), JD must-haves first, JD spelling, no ratings/bars.
-3. **Experience**: every role, company and date exactly as in the master. Most JD-relevant bullets first. 4–6 bullets for the current/most recent role, 2–4 for older ones. May pull a stronger true bullet from `work-history.md`.
-4. **Projects / achievements / certifications / education**: keep all items; reorder projects by JD relevance (projects carry more weight for freshers and early-career). Keep the master's section names if they're standard.
-5. **Length**: keep the master's page count (A4). Fit loop: `"compact": true` with `body_pt` 9.5 → 9 (no smaller); still over → cut content that repeats elsewhere (the same project described under a job and again under Projects is the usual culprit), then the weakest older bullets. Never cut metrics from kept bullets. Tell the user what was cut.
-6. **Experience & locations**: if `experience_display` is set, the summary uses that range ("1-2 years") or no figure at all. For companies in `remote_roles`, set the job's `location` to "Remote". Keep titles and dates exactly as in the master.
-7. **Headings follow content**: if a section's content changes (e.g. the regulatory line is dropped from "Technical Skills & Regulatory Compliance"), rename the heading to match.
+## Step 3 — Rewrite (`ats-rules.md`)
+1. **Headline & Summary (3–4 lines):** align title truthfully, state experience per `experience_display` (or exact `Xy Ym`), weave 4–6 must-haves, include one strong metric, and note immediate/short LWD availability when advantageous.
+2. **Skills:** group logically (`Languages`, `AI & LLMs`, `Backend & APIs`, `Cloud & DevOps`, etc.), put JD must-haves first, no visual skill bars.
+3. **Experience:** preserve every employer, title, and date verbatim. Use `"Remote"` as location for companies listed in `profile.md` `remote_roles`. Put highest-relevance bullets first (4–6 for recent role, 2–4 for earlier roles), drawing verified depth from `work-history.md`.
+4. **Projects / Education / Certifications / Achievements:** keep all valid entries; reorder projects by JD relevance (vital for freshers/early-career). Rename headings if section scope changes.
+5. **One-Page A4 Fit Loop:** match master page count. If content spills over, set `"compact": true` (`body_pt` `9.5` → `9.0` minimum), then trim duplicate descriptions between Experience and Projects, then weakest older bullets — never strip metrics from retained bullets, and disclose any cuts.
 
-## Step 4 — Build
-Write the content as JSON per `scripts/resume_schema.md` to `DATA_DIR/output/<Company>_<Role>/content.json`, then:
+## Step 4 — Build DOCX & PDF
+Write `DATA_DIR/output/<Company>_<Role>/content.json` matching `scripts/resume_schema.md`, then run:
 ```bash
-python3 <this skill's base directory>/scripts/build_resume.py DATA_DIR/output/<Company>_<Role>/content.json DATA_DIR/output/<Company>_<Role>/<First>_<Last>_<Company>_<Role>
+python <skill dir>/scripts/build_resume.py DATA_DIR/output/<Company>_<Role>/content.json DATA_DIR/output/<Company>_<Role>/<First>_<Last>_<Company>_<Role>
 ```
-Produces an A4, single-column DOCX (Calibri, no tables/text boxes/headers/footers/images) and a PDF via LibreOffice. Missing python-docx → it installs itself. PDF conversion fails → use the environment's docx/pdf skills and say so.
+`build_resume.py` generates the A4 single-column DOCX and converts to PDF via LibreOffice (with a built-in pure-Python ReportLab A4 fallback when LibreOffice is absent).
 
-## Step 5 — Verify and report
-1. `python3 <base>/scripts/ats_check.py <pdf> --pages <master page count> --keywords "<must-haves the resume truthfully contains>"`. Fix every FAIL and rebuild before delivering.
-2. Match score = (matched must-haves × 2 + matched nice-to-haves) ÷ max, before → after.
-3. Write `match-report.md` (format in `keyword-extraction.md`): score, keywords added and where, gaps with honest fixes (course, small project, interview framing), recommendation: Apply / Apply with referral or cover letter addressing gaps / Low fit — skip (must-have match < 50%).
-4. Deliver DOCX + PDF (send the files to the user) and show the match report summary in 4–6 lines.
-5. Tracker: `python3 <plugin root>/skills/tracker/scripts/tracker.py update DATA_DIR/tracker.csv --url "<job url>" --status tailored --note "match <after>%"` (add the job first with `add` if it isn't there).
-6. Remind once per role family: "Update your Naukri resume headline and Key Skills and your LinkedIn headline to match this role family — recruiters search those fields."
+## Step 5 — Verify & Deliver
+1. Audit the generated PDF:
+   ```bash
+   python <skill dir>/scripts/ats_check.py <output_pdf> --pages <master_pages> --keywords "<truthfully matched must-haves>"
+   ```
+   Resolve every `FAIL` before sharing files.
+2. Calculate before → after keyword match percentage (`(matched_must * 2 + matched_nice) / max_score`), write `match-report.md`, and label fit (`Apply` / `Apply with referral or cover letter` / `Low fit — skip` when must-have match < 50%).
+3. Deliver DOCX + PDF paths and a concise 4–6 line match summary.
+4. Update tracker:
+   ```bash
+   python <plugin root>/skills/tracker/scripts/tracker.py update DATA_DIR/tracker.csv --url "<job url>" --status tailored --note "match <after>%"
+   ```
+5. Remind once per role family to mirror the updated headline and Key Skills on Naukri and LinkedIn.
 
-## Hard rules
-- Never fabricate employers, titles, dates, degrees, certifications, tools or metrics.
-- No hidden keywords (white text, tiny fonts, keyword dumps). Same keyword max 3–4 times.
-- Never add photo, DOB, marital status, father's name, religion, declaration or signature (except for government/PSU formats the user asks for).
+## Hard Rules
+- Never fabricate employers, titles, dates, degrees, tools, certifications, or metrics.
+- Never insert hidden white text, tiny font dumps, photos, DOB, marital status, religion, or signature blocks (except government/PSU formats).

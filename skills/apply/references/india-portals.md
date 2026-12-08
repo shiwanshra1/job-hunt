@@ -1,45 +1,38 @@
-# Indian Portals & ATS — Field Notes
+# Indian Portals & Field Mapping Notes
 
-These are working patterns, not guarantees. Portals change; identify the ATS from the page itself, scan before filling, and stop to ask when a page behaves unexpectedly.
+Portal layouts evolve frequently. Always detect the underlying ATS from the live page, scan every field before typing, and pause to ask the user whenever behavior diverges.
 
-## Copilot-only (never automate; the user clicks)
-| Portal | What to do |
+## Copilot-Only Boards (Never Automate Submission)
+| Portal | Assistant Role |
 |---|---|
-| **LinkedIn Easy Apply** | Prepare: answers for each screening question (from application-data), the resume file, the phone/email to confirm. Show them as a checklist. The user fills and submits. |
-| **Naukri Apply** | Same. Naukri often asks a chatbot-style questionnaire (experience in X, CTC, notice, current location) — prepare answers to the common ones and the "Key Skills" match. Remind the user to update the Naukri resume headline/Key Skills for the role family. |
-| **Instahyre / Hirist / foundit / Cutshort / Wellfound / IIMJobs** | Usually one-click apply from a logged-in profile. Prepare a short note where a "message to recruiter" box exists; the user clicks. If the job redirects to a company portal, continue with that portal below. |
+| **LinkedIn Easy Apply** | Output screening answers (CTC, notice, skills, location), phone/email check, and resume file path; user submits. |
+| **Naukri Apply** | Prepare answers for Naukri's chatbot questionnaire (experience in X, CTC, notice, city) and remind user to keep Naukri Headline & Key Skills aligned to the role family. |
+| **Instahyre / Hirist / foundit / Cutshort / Wellfound / IIMJobs** | Prepare short recruiter notes where available; if the link redirects to an employer's own ATS portal, switch to assist mode below. |
 
-## Company ATS (assist mode: fill after approval, user confirms submit)
-**Darwinbox** (`*.darwinbox.in`): candidate portal; usually requires the candidate to sign up/sign in with email OTP → user does that. Long single page or tabbed sections (Personal, Education, Experience, Additional). Expect: current/expected CTC, notice period, total experience in years+months dropdowns, current location, pincode, resume upload that may auto-parse. After a resume auto-parse, **review parsed fields** — parsers often misplace dates and companies. Scroll to discover all fields.
+## Company ATS Portals (Assist Mode: Fill After Approval, Confirm Before Submit)
+- **Darwinbox (`*.darwinbox.in`):** Typically requires candidate account/OTP sign-in (user completes auth). Long single-page or multi-tab forms covering personal info, education, experience, CTC, notice, years+months dropdowns, and pincode. Always re-verify auto-parsed fields after resume upload.
+- **Keka (`*.keka.com/careers`):** Usually no sign-in required; straightforward single-page form with resume upload, CTC, notice, and custom screening questions.
+- **Zoho Recruit (`*.zohorecruit.in` / `.com`):** Select manual application over third-party OAuth buttons; unwrap iframe `src` if embedded on a company website.
+- **SAP SuccessFactors (`*.successfactors.com`):** Account creation/login required (user completes). Multi-section forms render dynamically in viewport and use custom click dropdowns; verify parsed resume fields carefully.
+- **Oracle Taleo / Cloud HCM (`*.taleo.net`, `*.oraclecloud.com/hcmUI`):** Email OTP or account sign-in required (user completes).
+- **Workday / Greenhouse / Lever / Ashby / SmartRecruiters:** See `ats-patterns.md`. Ashby and SmartRecruiters normally render top-level single-page forms without login.
+- **Unrecognized ATS:** Inspect page snapshot, fill standard inputs systematically, and ask the user if custom widgets block progress.
 
-**Keka** (`*.keka.com/careers`): typically no account needed. Single form: name, email, phone, resume upload, sometimes LinkedIn, current CTC, expected CTC, notice period, custom screening questions. `form_input` usually works.
-
-**Zoho Recruit** (`*.zohorecruit.in` / `.com`): "Apply" may offer "apply with LinkedIn/Indeed" — choose the manual form. Fields: personal info, current employer, experience (years), current/expected salary, skill set, resume. Some careers pages embed it in an iframe; open the iframe src directly.
-
-**SAP SuccessFactors** (`*.successfactors.com`, many big Indian employers and GCCs): account creation + sign-in required → user does it. Multi-section profile + application; viewport-only rendering; dropdowns are custom widgets (click → choose). Upload resume, then verify each auto-filled field.
-
-**Oracle (Taleo / Oracle Cloud HCM)**: Taleo needs an account (user). Oracle Cloud HCM (`*.oraclecloud.com/hcmUI/CandidateExperience`) usually uses email + OTP verification → user. Multi-step.
-
-**Workday / Greenhouse / Lever / Ashby / SmartRecruiters**: see `ats-patterns.md`. Ashby and SmartRecruiters render forms top-level with no account; standard fields + custom questions.
-
-**Unknown ATS**: screenshot/read the page, find the form, try `form_input`, fall back to click + type. If the form is unrecognisable, ask the user.
-
-## Common Indian form fields → application-data
-| Label pattern | Answer source / rule |
+## Indian Form Field Mapping Rules
+| Field Pattern | Source / Handling Rule |
 |---|---|
-| current CTC, present salary, current package | Current CTC; convert units exactly (LPA ↔ ₹/annum ↔ monthly only if the form says monthly CTC) |
-| expected CTC, expected salary | Expected CTC (or "negotiable" if the user prefers and the field accepts text) |
-| in-hand, take-home | **Ask** — never derive from CTC |
-| notice period | Notice period; dropdowns: pick the nearest option not shorter than the truth |
-| last working day, LWD, date of joining | LWD / earliest joining date |
-| total experience, relevant experience | Convert `Xy Ym` per form (years.months, years dropdown, months) |
-| current location, preferred location | application-data |
-| willing to relocate | application-data |
-| highest qualification, year of passing, CGPA/percentage | application-data; convert CGPA to % only if the form demands it and states the formula; otherwise ask |
-| 10th / 12th marks | Ask the user (don't store unless they want) |
-| PAN, Aadhaar, passport, bank | User types it. Never stored or entered by Claude |
-| gender, category, religion, marital status, disability | "Prefer not to say" if offered; else user |
-| date of birth | User enters it |
-| service bond / agreement acceptance | Flag to the user, never auto-accept |
-| how did you hear | Source of the job (LinkedIn / Naukri / Referral / Company website) |
-| referred by / employee ID of referrer | Only if a real referral was given (tracker shows it) |
+| Current CTC / Present Package | `application-data.md` Current CTC; convert LPA ↔ ₹/year ↔ monthly only when explicitly monthly CTC. |
+| Expected CTC / Expected Salary | `application-data.md` Expected CTC (or `"Negotiable"` if free-text and preferred). |
+| In-hand / Take-home salary | **Ask the user** — never estimate from CTC. |
+| Notice period | Map to nearest dropdown option not shorter than reality. |
+| LWD / Earliest joining date | From `application-data.md` / `preferences.md`. |
+| Total / Relevant experience | Convert `Xy Ym` to the portal's format (e.g., `4.11`, integer years/months, or band). |
+| Current / Preferred city & relocation | `application-data.md` (type full `"City, State, Country"` if autocomplete lags). |
+| Degree, passing year, CGPA/% | `application-data.md`; convert CGPA to % only when the portal states the conversion formula. |
+| 10th / 12th marks | Ask the user on demand unless already saved. |
+| PAN, Aadhaar, passport, bank details | **User types directly** — never stored or entered by the assistant. |
+| Gender, category, religion, disability | `"Prefer not to say"` if available; otherwise leave for user. |
+| Date of birth | Leave for the user to enter directly. |
+| Service bond / legal terms | Surface explicitly to the user; never accept automatically. |
+| How did you hear about us | Match job source (`LinkedIn`, `Naukri`, `Referral`, `Company website`). |
+| Referred by / Referrer ID | Fill only if an actual referral is recorded in `tracker.csv`. |

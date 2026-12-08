@@ -1,14 +1,17 @@
 {
   "name": "job-hunt-india",
-  "version": "0.2.0",
-  "description": "End-to-end job hunt for the Indian market: finds fresh roles across LinkedIn, Naukri, Instahyre, foundit, Hirist, Wellfound, Cutshort, company career portals and remote-global boards; tailors an ATS-safe resume; writes cover letters, recruiter and referral messages; fills applications (never submits without your OK); tracks your pipeline with follow-ups; and runs phone job alerts with Gmail cold-email drafts. Never fabricates experience.",
+  "version": "0.3.0",
+  "description": "End-to-end job hunt plugin for the Indian market (Antigravity & Claude): finds verified fresh roles across LinkedIn, Naukri, Instahyre, foundit, Hirist, Wellfound, Cutshort, company career portals and remote-global boards; runs multi-parser ATS checks and tailors A4 resumes without fabrication; writes cover letters, recruiter and referral messages; assists with application forms (never submits without approval); tracks your pipeline; and schedules recurring job alerts.",
   "author": {
-    "name": "Shiwansh Rai"
+    "name": "Shiwansh Rai",
+    "url": "https://github.com/shiwanshra1"
   },
   "license": "MIT",
   "keywords": [
     "jobs",
     "india",
+    "antigravity",
+    "claude",
     "naukri",
     "linkedin",
     "instahyre",

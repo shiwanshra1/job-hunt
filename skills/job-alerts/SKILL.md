@@ -1,30 +1,31 @@
 ---
 name: job-alerts
-description: "This skill should be used when the user asks to \"send me job alerts\", \"notify me when new jobs are posted\", \"check for jobs every few hours\", \"alert me on my phone\", \"automate my job search\", \"be the first to apply\", \"draft cold emails for new jobs\", or wants to change or stop their recurring job alerts. It sets up a scheduled task that searches all job sources and alert emails several times a day, verifies each posting is new and open, pushes the best matches to the user's phone, and leaves cold-email drafts in their Gmail."
-argument-hint: "'setup', 'change', 'pause' or 'stop'"
+description: "Configures a recurring scheduled check every ~3 hours that scans job-alert emails and Indian/remote job sources, verifies each opening is fresh and live, notifies you with top matches, and prepares verified cold-email drafts without ever sending or auto-applying."
+argument-hint: "'setup', 'change', 'pause', or 'stop'"
 ---
 
-# Job Alerts (recurring)
+# Job Alerts (Scheduled)
 
-Read first: `shared/references/ground-rules.md`, `data-directory.md`, `india-context.md` (plugin root = two folders above this skill's base directory). Prompt template: this skill's `references/alert-prompt.md`.
+Load first: `shared/references/ground-rules.md`, `shared/references/data-directory.md`, `shared/references/india-context.md`. Prompt template: `skills/job-alerts/references/alert-prompt.md`.
 
-## What it can and can't do (say this plainly when setting up)
-- **Can:** search every few hours, read job-alert emails (true posting times), open each page to confirm it's new and still open, push a phone notification with apply links, and leave cold-email **drafts** in Gmail when a real recruiter/careers address is printed somewhere.
-- **Can't:** apply on LinkedIn/Naukri (their terms forbid automation), send emails or WhatsApp messages (WhatsApp needs a paid Business setup; the Claude app push notification is the channel), post into a Claude Project chat, or beat the job sites' own instant alerts. Tell the user to turn on LinkedIn/Naukri/Unstop app alerts too, on the resume email address: they're faster, and their emails feed this task.
+## Capabilities & Boundaries (Explain Clearly Upfront)
+- **Does:** runs on a recurring schedule (e.g., every 3 hours during waking hours IST), reads job-alert emails for true send timestamps, verifies postings are live and fresh, surfaces top matches via notification/report, and creates **draft-only** cold emails in connected Gmail when a verified recruiter/careers address is published.
+- **Does not:** auto-apply on LinkedIn or Naukri, send emails or WhatsApp messages automatically, or beat job boards' own instant mobile alerts. Recommend turning on native app/email alerts on LinkedIn, Naukri, and Unstop using the resume email so they feed this check.
 
-## Step 1 — Inputs
-Resolve `DATA_DIR`; read `profile.md`, `preferences.md`, `application-data.md`, the master resume. Need: target role families, `experience_display`, locations/remote/freelance, company-type filter, minimum CTC, availability, 3-5 proof points with numbers (from resume/work-history, verbatim facts only), confirmed skills, LinkedIn/GitHub, resume email. Anything sensitive or private (current CTC, minimum CTC) stays out of emails.
+## Step 1 — Gather Candidate Inputs
+Resolve `DATA_DIR` and read `profile.md`, `preferences.md`, `application-data.md`, and the master resume: target role families, `experience_display`, locations/remote/freelance flags, company filter, private minimum CTC (used for filtering only — never placed in drafts), availability, 3–5 verified proof points with numbers, confirmed skills, LinkedIn/GitHub URLs, and resume email.
 
-## Step 2 — Email connector check
-If an email connector is connected, check the connected address (sent folder sender). It must match the resume email, or drafts go out from the wrong address: ask the user to reconnect with the resume address before continuing (they must do the sign-in themselves). If none is connected, suggest connecting Gmail (search the connector registry and show it); the task still works without it, minus alert-email reading and drafts.
+## Step 2 — Email Connector Check
+If an email connector/plugin (Gmail/Outlook) is connected, verify the active sender matches the resume email (warn and ask the user to switch accounts if mismatched). If none is connected, note that scheduled web-search alerts still run, minus inbox alert-reading and Gmail drafts.
 
-## Step 3 — Create the scheduled task
-Fill `references/alert-prompt.md` with the inputs: the run starts in a fresh session with no access to `DATA_DIR`, so the prompt must be fully self-contained. Create it with the session's scheduling tool: default 5 runs a day in the user's time zone (e.g. 08:35, 11:35, 14:35, 17:35, 20:35), push notifications on, email off. Name it "Job alerts every 3 hours". Never use session-local cron tools.
-Connectors are attached when the task is created: if the user connects or swaps an email account later, create a new task with the same prompt and delete the old one (it loses no history if it never ran).
+## Step 3 — Register the Recurring Schedule
+Fill `skills/job-alerts/references/alert-prompt.md` with all candidate details so each scheduled run is completely self-contained (fresh background runs do not assume chat memory):
+- **In Antigravity:** create a recurring background cron job using the `schedule` tool (`CronExpression: "35 8,11,14,17,20 * * *"`, `IsDaemon: true`, `Prompt: <filled alert-prompt>`). Note that `manage_task` can inspect or cancel active schedules.
+- **In Claude:** create a recurring scheduled task with the session's scheduling tool (5 runs/day in the user's time zone, e.g. `08:35, 11:35, 14:35, 17:35, 20:35`, notifications enabled, auto-email off), named `"Job alerts every 3 hours"`.
 
-## Step 4 — Confirm
-Tell the user in 3-4 lines: schedule and next run time, what triggers a notification (nothing when nothing fits), that drafts are never sent, the approval setting the task got, and to set up the job sites' own email alerts on the resume address.
+## Step 4 — Confirm Configuration
+Report in 3–4 lines: active schedule times, notification threshold (silent when zero roles qualify), guarantee that drafts are never sent automatically, and reminder to enable native board email alerts on the resume address.
 
-## Changes
-- `change`: update the task's prompt in place (keep history) for new roles, experience wording, CTC, sources.
-- `pause` / `stop`: disable or delete only when the user asks.
+## Managing Existing Alerts
+- **`change`:** update the scheduled task prompt cleanly for updated roles, CTC, experience display, or sources.
+- **`pause` / `stop`:** cancel or disable the schedule (`manage_task` `kill` in Antigravity, or delete/disable in Claude) only when requested by the user.
